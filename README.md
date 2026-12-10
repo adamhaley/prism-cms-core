@@ -28,6 +28,8 @@ php artisan prism:install
 - removes Laravel's default welcome route, publishes Filament's assets (adds `filament:upgrade`
   to Composer's `post-autoload-dump` and the asset folders to `.gitignore`), links storage,
   migrates and creates a published home page.
+- on a site with Laravel Boost (`boost.json`), lists this package there and adds
+  `boost:update` to Composer's `post-update-cmd`, so coding agents get Prism's guidelines.
 
 It's safe to run again: files that already exist are kept. `--force` overwrites them.
 
@@ -51,6 +53,16 @@ use PrismCms\Filament\PrismCmsPlugin;
 
 $panel->plugin(PrismCmsPlugin::make());
 ```
+
+## Coding agents
+
+The package ships Laravel Boost guidelines (`resources/boost/guidelines/core.md`): how a Prism
+site is laid out (templates, views, the stylesheet and token contract, CMS content, the admin).
+Boost adds them to a site's `CLAUDE.md` and `AGENTS.md` when the package is listed in
+`boost.json`, which `prism:install` does. Keep a site's own `CLAUDE.md` to what only that site
+knows. Boost loads skills only from packages a site requires directly, so require
+`filament/filament` in the site too (its admin panel provider uses it) and list it in
+`boost.json` to get Filament's skill.
 
 ## Theme tokens
 
