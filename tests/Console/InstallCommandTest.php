@@ -13,6 +13,7 @@ use PrismCms\Models\Page;
 use PrismCms\Models\SiteSetting;
 use PrismCms\Tests\Fixtures\PageTemplate;
 use PrismCms\Tests\TestCase;
+use PrismCms\Theme\TokenContract;
 
 #[CoversClass(InstallCommand::class)]
 class InstallCommandTest extends TestCase
@@ -130,6 +131,31 @@ class InstallCommandTest extends TestCase
             ['@php artisan filament:upgrade'],
             json_decode(file_get_contents($this->site.'/composer.json'), true)['scripts']['post-autoload-dump'],
         );
+    }
+
+    #[Test]
+    public function it_ignores_filament_assets_once(): void
+    {
+        file_put_contents($this->site.'/.gitignore', "/vendor\n");
+
+        $this->artisan('prism:install');
+        $this->artisan('prism:install');
+
+        $this->assertSame(
+            "/vendor\n/public/css/filament\n/public/fonts/filament\n/public/js/filament\n",
+            file_get_contents($this->site.'/.gitignore'),
+        );
+    }
+
+    #[Test]
+    public function it_publishes_a_stylesheet_defining_every_contract_token(): void
+    {
+        $this->artisan('prism:install');
+        $css = file_get_contents($this->site.'/public/css/site.css');
+
+        $undefined = array_filter(array_keys(TokenContract::Tokens), fn (string $token): bool => ! str_contains($css, $token.':'));
+
+        $this->assertSame([], array_values($undefined));
     }
 
     #[Test]
