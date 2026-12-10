@@ -6,10 +6,14 @@ namespace PrismCms\Filament;
 
 use Filament\Contracts\Plugin;
 use Filament\Panel;
+use Filament\Support\Colors\Color;
+use PrismCms\Filament\Pages\SiteSettings;
 use PrismCms\Filament\Resources\Pages\PageResource;
+use PrismCms\Models\SiteSetting;
 
 /**
- * Adds Prism CMS's resources to a Filament panel: `$panel->plugin(PrismCmsPlugin::make())`.
+ * Adds Prism CMS's resources and pages to a Filament panel, in the site's accent colour:
+ * `$panel->plugin(PrismCmsPlugin::make())`.
  */
 class PrismCmsPlugin implements Plugin
 {
@@ -25,9 +29,12 @@ class PrismCmsPlugin implements Plugin
 
     public function register(Panel $panel): void
     {
-        $panel->resources([
-            PageResource::class,
-        ]);
+        $panel
+            ->resources([PageResource::class])
+            ->pages([SiteSettings::class])
+            // A closure, so the database is read only when a panel renders, not while routes or
+            // config are cached.
+            ->colors(fn (): array => ['primary' => Color::hex(SiteSetting::current()->accentColor())]);
     }
 
     public function boot(Panel $panel): void {}

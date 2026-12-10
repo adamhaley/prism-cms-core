@@ -87,6 +87,16 @@ app(TokenRegistry::class)->register('packages', fn (Page $page, ?string $argumen
 unknown tokens render nothing). Templates that lay segments out themselves use
 `$page->bodySegments()`.
 
+## Site settings
+
+**Settings → Site settings** in the admin holds the contact email, phone, address, an ordered list
+of social profiles and the accent colour. Read them with `SiteSetting::current()`, and
+`accentColor()` for the colour with its fallback (`prism.accent_color`, or
+`PRISM_ACCENT_COLOR` in `.env`). The admin panel uses the accent colour too.
+
+Sites add their own settings by extending `PrismCms\Models\SiteSetting` and setting
+`prism.models.site_setting`.
+
 ## Roles
 
 If your user model implements `PrismCms\Contracts\HasAdminRole`, non-admins can't change the
