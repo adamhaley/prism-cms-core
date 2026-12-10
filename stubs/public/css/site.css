@@ -1,0 +1,69 @@
+/*
+ * The site's stylesheet: plain CSS, no build step. Design starts with the custom properties
+ * below; the layout sets --accent from Site settings.
+ */
+:root {
+    --accent: #2563eb;
+    --text: #1f2933;
+    --muted: #616e7c;
+    --ground: #ffffff;
+    --ground-alt: #f5f7fa;
+    --border: #e4e7eb;
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-heading: var(--font-body);
+    --measure: 68ch;
+    --container: 72rem;
+    --space: 1.5rem;
+    --radius: 0.5rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font: 1.0625rem/1.6 var(--font-body); color: var(--text); background: var(--ground); }
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
+h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 0.5em; }
+
+.container { width: min(100% - 2 * var(--space), var(--container)); margin-inline: auto; }
+.skip-link { position: absolute; left: -999px; }
+.skip-link:focus { left: var(--space); top: var(--space); background: var(--ground); padding: 0.5rem 1rem; z-index: 10; }
+
+.site-header { border-bottom: 1px solid var(--border); }
+.header-inner { display: flex; flex-wrap: wrap; gap: var(--space); align-items: center; justify-content: space-between; padding-block: 1rem; }
+.site-name { font-weight: 700; font-size: 1.25rem; color: var(--text); text-decoration: none; }
+.site-nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+.site-nav a { color: var(--text); text-decoration: none; }
+.site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--accent); }
+
+main > section { padding-block: calc(var(--space) * 2); }
+.hero { background: var(--ground-alt); }
+.hero-inner { display: grid; gap: calc(var(--space) * 2); align-items: center; }
+.hero.has-image .hero-inner { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+.hero-image { border-radius: var(--radius); }
+.lead { font-size: 1.25rem; color: var(--muted); max-width: var(--measure); }
+
+.content-inner { display: flex; flex-wrap: wrap; gap: calc(var(--space) * 2); align-items: flex-start; }
+.prose { max-width: var(--measure); flex: 1 1 24rem; }
+.circle-image { width: 12rem; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
+.eyebrow { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.8125rem; color: var(--accent); margin: 0; }
+.bullets { padding-left: 1.25em; }
+.faq h2 { font-size: 1.25rem; margin-top: 2em; }
+
+.buttons, .contact-options .container { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.button { display: inline-block; padding: 0.75rem 1.25rem; border-radius: var(--radius); border: 2px solid var(--accent); text-decoration: none; font-weight: 600; }
+.button-primary { background: var(--accent); color: var(--ground); }
+.button-secondary { background: transparent; color: var(--accent); }
+
+.card-grid { display: grid; gap: var(--space); grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+.card { display: block; padding: var(--space); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); text-decoration: none; }
+.card:hover { border-color: var(--accent); }
+.card img { margin: calc(var(--space) * -1) calc(var(--space) * -1) var(--space); width: calc(100% + 2 * var(--space)); max-width: none; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius) var(--radius) 0 0; }
+.card p { color: var(--muted); margin-bottom: 0; }
+
+.call-to-action { background: var(--ground-alt); text-align: center; }
+
+.site-footer { border-top: 1px solid var(--border); padding-block: calc(var(--space) * 1.5); color: var(--muted); font-size: 0.9375rem; }
+.footer-inner { display: flex; flex-wrap: wrap; gap: var(--space); justify-content: space-between; }
+.contact-details { font-style: normal; display: flex; flex-direction: column; gap: 0.25rem; }
+.social-links { list-style: none; margin: 0; padding: 0; display: flex; gap: 1rem; }
+.copyright { margin: 0; }

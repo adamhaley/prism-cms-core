@@ -9,6 +9,33 @@ others) are separate packages.
 
 ## Install
 
+### A new site
+
+```bash
+laravel new my-site && cd my-site
+composer require adamhaley/prism-cms-core
+php artisan prism:install
+```
+
+`prism:install` gives a working site and admin in one step:
+
+- publishes `config/prism.php`, the site's page templates (`App\Enums\PageTemplate`: Home,
+  Standard, Service, Contact and FAQ, labelled in `lang/en/enums.php`) and an admin panel
+  provider with the plugin registered;
+- publishes a plain front end: a layout with navigation from the page tree and a footer from
+  Site settings, a view per template, and one CSS file (`public/css/site.css`) driven by custom
+  properties, with no build step. These are the site's to restyle;
+- removes Laravel's default welcome route, publishes Filament's assets (and adds
+  `filament:upgrade` to Composer's `post-autoload-dump`), links storage, migrates and creates a
+  published home page.
+
+It's safe to run again: files that already exist are kept. `--force` overwrites them.
+
+Outside the local environment Filament admits only users whose model implements
+`Filament\Models\Contracts\FilamentUser`.
+
+### An existing site
+
 ```bash
 composer require adamhaley/prism-cms-core
 php artisan migrate
