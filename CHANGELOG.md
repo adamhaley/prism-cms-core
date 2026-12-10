@@ -1,3 +1,10 @@
+# [0.5.0](https://github.com/adamhaley/prism-cms-core/compare/v0.4.0...v0.5.0) (2026-12-10)
+
+
+### Features
+
+* ship Boost guidelines for coding agents ([150be92](https://github.com/adamhaley/prism-cms-core/commit/150be92c8f0bbab89652a5c77ba891e23b327ad9))
+
 # [0.4.0](https://github.com/adamhaley/prism-cms-core/compare/v0.3.0...v0.4.0) (2026-12-10)
 
 
