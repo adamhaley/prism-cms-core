@@ -1,3 +1,10 @@
+# [0.3.0](https://github.com/adamhaley/prism-cms-core/compare/v0.2.0...v0.3.0) (2026-12-10)
+
+
+### Features
+
+* add prism:install with a vanilla front end ([95c173a](https://github.com/adamhaley/prism-cms-core/commit/95c173aad4ad332abacc3998793ae994687434c6))
+
 # [0.2.0](https://github.com/adamhaley/prism-cms-core/compare/v0.1.0...v0.2.0) (2026-12-10)
 
 
