@@ -1,0 +1,182 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PrismCms\Tests\Console;
+
+use Illuminate\Filesystem\Filesystem;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Test;
+use PrismCms\Console\InstallCommand;
+use PrismCms\Enums\SocialPlatform;
+use PrismCms\Models\Page;
+use PrismCms\Models\SiteSetting;
+use PrismCms\Tests\Fixtures\PageTemplate;
+use PrismCms\Tests\TestCase;
+
+#[CoversClass(InstallCommand::class)]
+class InstallCommandTest extends TestCase
+{
+    private string $site;
+
+    private const string WelcomeRoutes = <<<'PHP'
+        <?php
+
+        use Illuminate\Support\Facades\Route;
+
+        Route::get('/', function () {
+            return view('welcome');
+        });
+
+        Route::get('/health', fn () => 'ok');
+
+        PHP;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // A throwaway app folder, so the command writes its files somewhere disposable.
+        $this->site = sys_get_temp_dir().'/prism-install-'.bin2hex(random_bytes(4));
+        $files = new Filesystem;
+        $files->ensureDirectoryExists($this->site.'/bootstrap');
+        $files->ensureDirectoryExists($this->site.'/routes');
+        $files->put($this->site.'/bootstrap/providers.php', "<?php\n\nreturn [\n    App\\Providers\\AppServiceProvider::class,\n];\n");
+        $files->put($this->site.'/routes/web.php', self::WelcomeRoutes);
+        $files->put($this->site.'/composer.json', '{"autoload": {"psr-4": {"App\\\\": "app/"}}}');
+
+        $this->app->setBasePath($this->site);
+    }
+
+    protected function tearDown(): void
+    {
+        (new Filesystem)->deleteDirectory($this->site);
+
+        parent::tearDown();
+    }
+
+    #[Test]
+    public function it_publishes_the_config_templates_front_end_and_admin_panel(): void
+    {
+        $this->artisan('prism:install')->assertSuccessful();
+
+        $published = array_filter([
+            'config/prism.php',
+            'app/Enums/PageTemplate.php',
+            'app/Enums/Concerns/TranslatesLabels.php',
+            'app/Providers/Filament/AdminPanelProvider.php',
+            'lang/en/enums.php',
+            'public/css/site.css',
+            'resources/views/components/layouts/site.blade.php',
+            'resources/views/pages/home.blade.php',
+            'resources/views/pages/standard.blade.php',
+            'resources/views/pages/service.blade.php',
+            'resources/views/pages/contact.blade.php',
+            'resources/views/pages/faq.blade.php',
+        ], fn (string $path): bool => ! file_exists($this->site.'/'.$path));
+
+        $this->assertSame([], array_values($published), 'Missing: '.implode(', ', $published));
+    }
+
+    #[Test]
+    public function it_keeps_files_the_site_has_changed(): void
+    {
+        $this->artisan('prism:install');
+        file_put_contents($this->site.'/public/css/site.css', 'body { color: tomato; }');
+
+        $this->artisan('prism:install')->assertSuccessful();
+
+        $this->assertSame('body { color: tomato; }', file_get_contents($this->site.'/public/css/site.css'));
+    }
+
+    #[Test]
+    public function it_overwrites_changed_files_when_forced(): void
+    {
+        $this->artisan('prism:install');
+        file_put_contents($this->site.'/public/css/site.css', 'body { color: tomato; }');
+
+        $this->artisan('prism:install', ['--force' => true])->assertSuccessful();
+
+        $this->assertStringContainsString('--accent', file_get_contents($this->site.'/public/css/site.css'));
+    }
+
+    #[Test]
+    public function it_registers_the_admin_panel_once(): void
+    {
+        $this->artisan('prism:install');
+        $this->artisan('prism:install');
+
+        $this->assertSame(1, substr_count(file_get_contents($this->site.'/bootstrap/providers.php'), 'AdminPanelProvider::class'));
+    }
+
+    #[Test]
+    public function it_removes_only_the_default_welcome_route(): void
+    {
+        $this->artisan('prism:install');
+
+        $this->assertSame(
+            "<?php\n\nuse Illuminate\\Support\\Facades\\Route;\n\nRoute::get('/health', fn () => 'ok');\n",
+            file_get_contents($this->site.'/routes/web.php'),
+        );
+    }
+
+    #[Test]
+    public function it_adds_filament_upgrade_to_composer_scripts_once(): void
+    {
+        $this->artisan('prism:install');
+        $this->artisan('prism:install');
+
+        $this->assertSame(
+            ['@php artisan filament:upgrade'],
+            json_decode(file_get_contents($this->site.'/composer.json'), true)['scripts']['post-autoload-dump'],
+        );
+    }
+
+    #[Test]
+    public function it_creates_one_published_home_page(): void
+    {
+        $this->artisan('prism:install');
+        $this->artisan('prism:install');
+
+        $this->assertSame(1, Page::query()->where('template', PageTemplate::Home)->where('is_published', true)->count());
+    }
+
+    #[Test]
+    public function it_renders_the_home_page_with_the_published_layout(): void
+    {
+        $this->artisan('prism:install');
+        $this->useSiteViews();
+        Page::factory()->create(['title' => 'About us', 'slug' => 'about', 'show_in_nav' => true]);
+        $settings = SiteSetting::current();
+        $settings->update(['contact_email' => 'hello@example.test']);
+        $settings->socialLinks()->create(['platform' => SocialPlatform::GitHub, 'url' => 'https://github.com/example', 'sort_order' => 1]);
+
+        $this->get('/')->assertOk()->assertSeeInOrder(['css/site.css', 'About us', 'hello@example.test', 'GitHub']);
+    }
+
+    #[Test]
+    public function it_renders_every_published_page_view(): void
+    {
+        $this->artisan('prism:install');
+        $this->useSiteViews();
+        Page::factory()->create(['template' => PageTemplate::Contact, 'slug' => 'contact']);
+        $page = Page::factory()->create([
+            'title' => 'Websites',
+            'slug' => 'websites',
+            'body' => "## How long does it take?\n\nAbout a month.",
+            'bullets' => ['Fast'],
+            'buttons' => [['label' => 'Talk to us', 'url' => '/contact/', 'style' => 'primary']],
+            'cta_heading' => 'Ready?',
+        ]);
+
+        $rendered = collect(['home', 'standard', 'service', 'contact', 'faq'])
+            ->map(fn (string $view): string => view('pages.'.$view, ['page' => $page])->render());
+
+        $this->assertTrue($rendered->every(fn (string $html): bool => str_contains($html, 'How long does it take?')));
+    }
+
+    private function useSiteViews(): void
+    {
+        $this->app['view']->getFinder()->setPaths([$this->site.'/resources/views']);
+    }
+}
