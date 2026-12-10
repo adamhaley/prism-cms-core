@@ -1,3 +1,11 @@
+# [0.4.0](https://github.com/adamhaley/prism-cms-core/compare/v0.3.0...v0.4.0) (2026-12-10)
+
+
+### Features
+
+* define the theme token contract ([52f588f](https://github.com/adamhaley/prism-cms-core/commit/52f588f28adb5c43999d317b52ee62626f2d1176))
+* gitignore Filament's published assets on install ([7f0d2b5](https://github.com/adamhaley/prism-cms-core/commit/7f0d2b58b844eca6dbe4ddf9a8bb8bf03f946ce5))
+
 # [0.3.0](https://github.com/adamhaley/prism-cms-core/compare/v0.2.0...v0.3.0) (2026-12-10)
 
 
