@@ -159,6 +159,41 @@ class InstallCommandTest extends TestCase
     }
 
     #[Test]
+    public function it_enables_its_boost_guidelines_on_boost_sites(): void
+    {
+        file_put_contents($this->site.'/boost.json', '{"packages": ["filament/filament"]}');
+
+        $this->artisan('prism:install');
+        $this->artisan('prism:install');
+
+        $this->assertSame(
+            ['filament/filament', 'adamhaley/prism-cms-core'],
+            json_decode(file_get_contents($this->site.'/boost.json'), true)['packages'],
+        );
+    }
+
+    #[Test]
+    public function it_refreshes_boost_on_composer_update(): void
+    {
+        file_put_contents($this->site.'/boost.json', '{}');
+
+        $this->artisan('prism:install');
+
+        $this->assertSame(
+            ['@php artisan boost:update --ansi'],
+            json_decode(file_get_contents($this->site.'/composer.json'), true)['scripts']['post-update-cmd'],
+        );
+    }
+
+    #[Test]
+    public function it_leaves_sites_without_boost_alone(): void
+    {
+        $this->artisan('prism:install');
+
+        $this->assertArrayNotHasKey('post-update-cmd', json_decode(file_get_contents($this->site.'/composer.json'), true)['scripts']);
+    }
+
+    #[Test]
     public function it_creates_one_published_home_page(): void
     {
         $this->artisan('prism:install');

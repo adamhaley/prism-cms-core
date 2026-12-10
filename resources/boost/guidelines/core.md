@@ -1,0 +1,21 @@
+## Prism CMS
+
+This site is built on Prism CMS (`adamhaley/prism-cms-core`): Laravel and Filament, with pages,
+templates and site settings edited in the admin at `/admin`.
+
+- **Templates:** `app/Enums/PageTemplate.php` lists them (labels in `lang/en/enums.php`). Each
+  template has one view in `resources/views/pages/`, built from the partials in
+  `resources/views/pages/partials/`. The shared layout is
+  `resources/views/components/layouts/site.blade.php` (nav, footer, site settings).
+- **Styles:** one plain stylesheet, `public/css/site.css`, with no build step. It defines every
+  token in Prism's token contract (`PrismCms\Theme\TokenContract`, and the "Theme tokens"
+  table in the package README); views use only those tokens. Restyle by changing token values;
+  a token only this site needs may sit beside them.
+- **Content is CMS data:** page copy, navigation and contact details are edited in the admin.
+  Don't change them with data migrations; update seeders for fresh databases and say when the
+  owner must make the edit in the admin.
+- **Package code stays in the package:** models, the Filament resources and settings come from
+  `vendor/adamhaley/prism-cms-core`. Change the site's published files, never `vendor/`; a
+  change every site needs belongs in the package.
+- **Admin access:** outside `local`, Filament admits only users whose model implements
+  `FilamentUser`.
