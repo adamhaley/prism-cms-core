@@ -1,3 +1,10 @@
+# [0.6.0](https://github.com/adamhaley/prism-cms-core/compare/v0.5.0...v0.6.0) (2026-12-11)
+
+
+### Features
+
+* theme panel in Site settings ([9d6f120](https://github.com/adamhaley/prism-cms-core/commit/9d6f120079ff4fa2ec12ac7489cd4668b6434817))
+
 # [0.5.0](https://github.com/adamhaley/prism-cms-core/compare/v0.4.0...v0.5.0) (2026-12-10)
 
 
