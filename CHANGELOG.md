@@ -1,3 +1,10 @@
+# [0.7.0](https://github.com/adamhaley/prism-cms-core/compare/v0.6.1...v0.7.0) (2026-12-11)
+
+
+### Features
+
+* icons for social profiles and contact details ([f6bd569](https://github.com/adamhaley/prism-cms-core/commit/f6bd569cfac1198c82af42812affa715286b8c65))
+
 ## [0.6.1](https://github.com/adamhaley/prism-cms-core/compare/v0.6.0...v0.6.1) (2026-12-11)
 
 
