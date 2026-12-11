@@ -1,3 +1,11 @@
+## [0.6.1](https://github.com/adamhaley/prism-cms-core/compare/v0.6.0...v0.6.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* save a page stored under the home page as top level ([49d5d48](https://github.com/adamhaley/prism-cms-core/commit/49d5d48b93e31e1a2016628fc78895dc24a146d1))
+* save the theme from its own section ([65b7914](https://github.com/adamhaley/prism-cms-core/commit/65b791426f2c03ad1f372c101177dd68dc4c2f7c))
+
 # [0.6.0](https://github.com/adamhaley/prism-cms-core/compare/v0.5.0...v0.6.0) (2026-12-11)
 
 
