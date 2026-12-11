@@ -30,6 +30,6 @@
         x-ref="frame"
         src="{{ $url }}"
         title="Preview of the home page"
-        style="width: 100%; height: 40rem; border: 1px solid rgb(0 0 0 / 0.1); border-radius: 0.5rem"
+        style="width: 100%; height: 28rem; border: 1px solid rgb(0 0 0 / 0.1); border-radius: 0.5rem"
     ></iframe>
 </div>

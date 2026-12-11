@@ -49,6 +49,20 @@ class PageResourceTest extends TestCase
     }
 
     #[Test]
+    public function a_page_stored_under_the_home_page_saves_as_top_level(): void
+    {
+        $home = Page::factory()->home()->create();
+        $page = Page::factory()->create(['parent_id' => $home->id, 'slug' => 'audits', 'template' => PageTemplate::Standard]);
+
+        Livewire::test(EditPage::class, ['record' => $page->getRouteKey()])
+            ->assertFormSet(['parent_id' => null])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertDatabaseHas('pages', ['id' => $page->id, 'parent_id' => null, 'path' => 'audits']);
+    }
+
+    #[Test]
     public function it_hides_sections_the_template_does_not_use(): void
     {
         $page = Page::factory()->create(['template' => PageTemplate::Contact]);

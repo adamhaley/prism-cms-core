@@ -90,6 +90,14 @@ class PageResource extends Resource
                         ->pluck('title', 'id')
                         ->all())
                     ->placeholder('None (top level)')
+                    // Home isn't offered as a parent, but a page may have been stored under it (by a
+                    // seeder, say). It has the same URL as a top-level page, so show and save it as
+                    // one; otherwise the field reads "None" yet fails validation on every save.
+                    ->afterStateHydrated(function (Select $component, mixed $state): void {
+                        if ($state !== null && self::getModel()::query()->whereKey($state)->value('path') === '') {
+                            $component->state(null);
+                        }
+                    })
                     ->live()
                     ->hidden(fn (Get $get): bool => (bool) self::template($get)?->isHome())
                     ->disabled(fn (?Page $record): bool => ! self::canChangeStructure($record)),
