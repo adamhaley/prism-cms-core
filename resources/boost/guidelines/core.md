@@ -14,6 +14,8 @@ templates and site settings edited in the admin at `/admin`.
 - **Theme panel:** if `config/prism.php` declares `theme`, the owner tunes those tokens in Site
   settings. A design change edits the stylesheet and the theme's `defaults` and `presets` (keep
   `defaults` equal to the stylesheet's values), never the owner's stored choices.
+- **Icons:** `<x-prism::icon name="…" />` gives an inline icon for each social platform (its
+  `SocialPlatform` value) and `email`, `phone`, `address`; use it rather than adding icon files.
 - **Content is CMS data:** page copy, navigation and contact details are edited in the admin.
   Don't change them with data migrations; update seeders for fresh databases and say when the
   owner must make the edit in the admin.

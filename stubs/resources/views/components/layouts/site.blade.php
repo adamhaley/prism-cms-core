@@ -49,20 +49,20 @@
             @if ($settings->contact_email || $settings->phone || $settings->address)
                 <address class="contact-details">
                     @if ($settings->contact_email)
-                        <a href="mailto:{{ $settings->contact_email }}">{{ $settings->contact_email }}</a>
+                        <a href="mailto:{{ $settings->contact_email }}"><x-prism::icon name="email" />{{ $settings->contact_email }}</a>
                     @endif
                     @if ($settings->phone)
-                        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $settings->phone) }}">{{ $settings->phone }}</a>
+                        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $settings->phone) }}"><x-prism::icon name="phone" />{{ $settings->phone }}</a>
                     @endif
                     @if ($settings->address)
-                        <span>{!! nl2br(e($settings->address)) !!}</span>
+                        <span><x-prism::icon name="address" /><span>{!! nl2br(e($settings->address)) !!}</span></span>
                     @endif
                 </address>
             @endif
             @if ($settings->socialLinks->isNotEmpty())
                 <ul class="social-links">
                     @foreach ($settings->socialLinks as $link)
-                        <li><a href="{{ $link->url }}" rel="me noopener" target="_blank">{{ $link->platform->getLabel() }}</a></li>
+                        <li><a href="{{ $link->url }}" rel="me noopener" target="_blank" aria-label="{{ $link->platform->getLabel() }}" title="{{ $link->platform->getLabel() }}"><x-prism::icon :name="$link->platform->value" /></a></li>
                     @endforeach
                 </ul>
             @endif
