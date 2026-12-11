@@ -59,4 +59,87 @@ class SiteSettingsTest extends TestCase
             ->call('save')
             ->assertHasFormErrors(['accent_color']);
     }
+
+    private function useTheme(): void
+    {
+        config(['prism.theme' => [
+            'tokens' => ['--accent' => ['label' => 'Accent', 'type' => 'color'], '--ground' => ['label' => 'Ground', 'type' => 'color']],
+            'defaults' => ['--accent' => '#f0904a', '--ground' => '#3d1512'],
+            'presets' => ['Blue' => ['--accent' => '#b3bddd']],
+            'contrast' => [['--accent', '--ground', 'Accent on ground']],
+        ]]);
+    }
+
+    #[Test]
+    public function the_theme_panel_shows_only_for_a_site_with_a_theme(): void
+    {
+        Livewire::test(SiteSettings::class)->assertDontSee('Unlock to change')->assertSee('Accent colour');
+
+        $this->useTheme();
+
+        Livewire::test(SiteSettings::class)
+            ->assertSee(['Unlock to change', 'Reset all to design', 'Preview of the home page'])
+            ->assertDontSee('Accent colour');
+    }
+
+    #[Test]
+    public function a_locked_theme_is_left_as_it_was(): void
+    {
+        $this->useTheme();
+        SiteSetting::current()->update(['theme_overrides' => ['--accent' => ['value' => '#ffffff', 'base' => '#f0904a']]]);
+
+        Livewire::test(SiteSettings::class)
+            ->fillForm(['contact_email' => 'hello@example.com'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('#ffffff', SiteSetting::current()->theme_overrides['--accent']['value']);
+    }
+
+    #[Test]
+    public function an_unlocked_theme_saves_the_preset_and_overrides_with_their_design_value(): void
+    {
+        $this->useTheme();
+        SiteSetting::current()->update(['accent_color' => '#ff0000']);
+
+        Livewire::test(SiteSettings::class)
+            ->fillForm(['theme_unlocked' => true, 'theme_preset' => 'Blue', 'theme' => ['accent' => null, 'ground' => '#000000']])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $settings = SiteSetting::current();
+        $this->assertSame('Blue', $settings->theme_preset);
+        $this->assertEquals(['--ground' => ['value' => '#000000', 'base' => '#3d1512']], $settings->theme_overrides);
+        $this->assertNull($settings->accent_color);
+    }
+
+    #[Test]
+    public function it_refuses_a_theme_with_unreadable_text(): void
+    {
+        $this->useTheme();
+
+        Livewire::test(SiteSettings::class)
+            ->fillForm(['theme_unlocked' => true, 'theme' => ['accent' => '#3a1411']])
+            ->call('save')
+            ->assertNotified('Some text would be hard to read');
+
+        $this->assertNull(SiteSetting::current()->theme_overrides);
+    }
+
+    #[Test]
+    public function reset_all_clears_the_preset_and_overrides(): void
+    {
+        $this->useTheme();
+        SiteSetting::current()->update(['theme_preset' => 'Blue', 'theme_overrides' => ['--ground' => ['value' => '#000000', 'base' => '#3d1512']]]);
+
+        Livewire::test(SiteSettings::class)
+            ->fillForm(['theme_unlocked' => true])
+            ->call('resetTheme')
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $settings = SiteSetting::current();
+        $this->assertNull($settings->theme_preset);
+        $this->assertNull($settings->theme_overrides);
+    }
 }

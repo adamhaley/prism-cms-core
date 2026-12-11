@@ -22,7 +22,7 @@
         <meta property="og:image" content="{{ Storage::disk('public')->url($ogImage) }}">
     @endif
     <link rel="stylesheet" href="{{ asset('css/site.css') }}">
-    <style>:root { --accent: {{ $settings->accentColor() }}; }</style>
+    <x-prism::theme />
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
