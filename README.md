@@ -107,8 +107,35 @@ plain defaults for each.
 | `--gutter` | page side margin |
 | `--max` | content width |
 
-The layout sets `--accent` from Site settings after the stylesheet, so the colour chosen in the
-admin wins.
+The layout prints `<x-prism::theme />` after the stylesheet: the tokens chosen in the admin, or
+nothing, so the stylesheet's own values stand until the owner changes one.
+
+## Theme panel
+
+A site that declares a theme (`prism.theme` in `config/prism.php`) gets a **Theme** section in
+Site settings, where the owner can fine-tune the design without fighting later design passes:
+
+- **The design stays in code.** The site's config lists the tunable tokens (colours, fonts from
+  a list, lengths with limits), the design's value of each (as in `public/css/site.css`), named
+  presets and the text pairs that must stay readable. A preset may also set tokens that aren't
+  tunable, such as shades the design works out.
+- **The database keeps only the owner's choices:** the preset by name and single-token
+  overrides, each with the design value it replaced. Changing a default or a preset in code
+  reaches the live site on deploy; a field whose design value has changed since the owner set
+  it is flagged, with **Reset to design**.
+- **Locked by default.** Unlock, change, save; it locks again. A live preview of the home page
+  shows unsaved changes.
+- **Contrast guard:** saving is refused, with the pair named, when a listed pair falls below
+  4.5:1 (pairs that aren't plain hex colours can't be measured and are skipped).
+
+Without a theme, Site settings offers only the accent colour, as before. With one, an accent
+chosen earlier counts as an `--accent` override until the panel is saved. For the panel to
+reach every component, derive shades from the tunable tokens in the stylesheet (with
+`color-mix()`, say) rather than hard-coding them.
+
+**Upgrading an existing install:** run `php artisan migrate`, then in the layout replace the
+`<style>:root { --accent: … }</style>` line with `<x-prism::theme />`. The old line keeps
+working, but it always prints an accent, so the stylesheet's own `--accent` never shows.
 
 ## Templates
 
@@ -175,9 +202,10 @@ unknown tokens render nothing). Templates that lay segments out themselves use
 ## Site settings
 
 **Settings → Site settings** in the admin holds the contact email, phone, address, an ordered list
-of social profiles and the accent colour. Read them with `SiteSetting::current()`, and
-`accentColor()` for the colour with its fallback (`prism.accent_color`, or
-`PRISM_ACCENT_COLOR` in `.env`). The admin panel uses the accent colour too.
+of social profiles, and the accent colour or, for a site with a theme, the theme panel. Read
+them with `SiteSetting::current()`, and `accentColor()` for the accent in use (the owner's,
+else the theme's design value, else `prism.accent_color` or `PRISM_ACCENT_COLOR` in `.env`).
+The admin panel uses the accent colour too.
 
 Sites add their own settings by extending `PrismCms\Models\SiteSetting` and setting
 `prism.models.site_setting`.
