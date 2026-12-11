@@ -43,13 +43,46 @@ class SiteSettings extends Page
     public function mount(): void
     {
         $settings = SiteSetting::current();
+
+        $this->form->fill([...$settings->attributesToArray(), 'theme' => self::savedTheme($settings), 'theme_unlocked' => false]);
+    }
+
+    /**
+     * The saved overrides as form state.
+     *
+     * @return array<string, string>
+     */
+    private static function savedTheme(SiteSetting $settings): array
+    {
         $theme = [];
 
         foreach ($settings->themeOverrides() as $token => $override) {
             $theme[self::themeKey($token)] = $override['value'];
         }
 
-        $this->form->fill([...$settings->attributesToArray(), 'theme' => $theme, 'theme_unlocked' => false]);
+        return $theme;
+    }
+
+    /**
+     * Relocking without saving puts the saved theme back, so the form never shows changes that
+     * won't be kept.
+     */
+    private function discardThemeChanges(): void
+    {
+        $settings = SiteSetting::current();
+        $saved = self::savedTheme($settings);
+        $current = array_filter($this->data['theme'] ?? [], fn (mixed $value): bool => filled($value));
+
+        if ($current == $saved && ($this->data['theme_preset'] ?? null) === $settings->theme_preset) {
+            return;
+        }
+
+        $this->data['theme'] = $saved;
+        $this->data['theme_preset'] = $settings->theme_preset;
+        $this->previewTheme();
+
+        Notification::make()->warning()->title('Unsaved theme changes discarded')
+            ->body('Locking puts back the saved theme. Use Save theme to keep changes.')->send();
     }
 
     public function form(Schema $schema): Schema
@@ -107,7 +140,7 @@ class SiteSettings extends Page
                 ->footer([
                     Actions::make([
                         Action::make('save')->label('Save settings')->submit('save')->keyBindings(['mod+s']),
-                    ]),
+                    ])->sticky(),
                 ]),
         ]);
     }
@@ -209,15 +242,24 @@ class SiteSettings extends Page
         $locked = fn (Get $get): bool => ! $get('theme_unlocked');
 
         return Section::make('Theme')
-            ->description('Colours, fonts and sizes from the site\'s design. Empty fields use the design\'s value. Locked so nothing changes by accident: unlock, change, save.')
+            ->description('Colours, fonts and sizes from the site\'s design. Empty fields use the design\'s value. Locked so nothing changes by accident: unlock, change, Save theme.')
             ->afterHeader([
+                Action::make('saveTheme')->label('Save theme')
+                    ->disabled(fn (): bool => ! ($this->data['theme_unlocked'] ?? false))
+                    ->action(fn () => $this->save()),
                 Action::make('resetTheme')->label('Reset all to design')->color('gray')
                     ->disabled(fn (): bool => ! ($this->data['theme_unlocked'] ?? false))
                     ->action(fn () => $this->resetTheme()),
             ])
             ->columns(2)
             ->schema([
-                Toggle::make('theme_unlocked')->label('Unlock to change')->dehydrated(false)->live()->columnSpanFull(),
+                Toggle::make('theme_unlocked')->label('Unlock to change')->dehydrated(false)->live()->columnSpanFull()
+                    ->helperText('Saving locks it again. Locking without saving puts back the saved theme.')
+                    ->afterStateUpdated(function (bool $state): void {
+                        if (! $state) {
+                            $this->discardThemeChanges();
+                        }
+                    }),
                 Select::make('theme_preset')->label('Starting point')
                     ->options(array_combine(array_keys($theme->presets), array_keys($theme->presets)))
                     ->placeholder('The design')

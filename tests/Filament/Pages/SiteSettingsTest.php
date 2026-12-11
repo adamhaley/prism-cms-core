@@ -78,7 +78,7 @@ class SiteSettingsTest extends TestCase
         $this->useTheme();
 
         Livewire::test(SiteSettings::class)
-            ->assertSee(['Unlock to change', 'Reset all to design', 'Preview of the home page'])
+            ->assertSee(['Unlock to change', 'Save theme', 'Reset all to design', 'Preview of the home page'])
             ->assertDontSee('Accent colour');
     }
 
@@ -124,6 +124,36 @@ class SiteSettingsTest extends TestCase
             ->assertNotified('Some text would be hard to read');
 
         $this->assertNull(SiteSetting::current()->theme_overrides);
+    }
+
+    #[Test]
+    public function locking_without_saving_puts_the_saved_theme_back(): void
+    {
+        $this->useTheme();
+        SiteSetting::current()->update(['theme_overrides' => ['--ground' => ['value' => '#000000', 'base' => '#3d1512']]]);
+
+        Livewire::test(SiteSettings::class)
+            ->set('data.theme_unlocked', true)
+            ->set('data.theme.ground', '#222222')
+            ->set('data.theme_preset', 'Blue')
+            ->set('data.theme_unlocked', false)
+            ->assertSet('data.theme', ['ground' => '#000000'])
+            ->assertSet('data.theme_preset', null)
+            ->assertNotified('Unsaved theme changes discarded');
+    }
+
+    #[Test]
+    public function saving_locks_the_theme_again(): void
+    {
+        $this->useTheme();
+
+        Livewire::test(SiteSettings::class)
+            ->set('data.theme_unlocked', true)
+            ->set('data.theme.ground', '#000000')
+            ->call('save')
+            ->assertSet('data.theme_unlocked', false);
+
+        $this->assertSame('#000000', SiteSetting::current()->theme_overrides['--ground']['value']);
     }
 
     #[Test]
