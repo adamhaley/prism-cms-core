@@ -210,6 +210,15 @@ The admin panel uses the accent colour too.
 Sites add their own settings by extending `PrismCms\Models\SiteSetting` and setting
 `prism.models.site_setting`.
 
+### Icons
+
+`<x-prism::icon name="linkedin" />` prints an inline icon for each social platform (named by its
+`PrismCms\Enums\SocialPlatform` value: `<x-prism::icon :name="$link->platform->value" />`) and
+for `email`, `phone` and `address`. Icons take the text colour and are hidden from screen
+readers, so give the link around one a label (`aria-label`) when it has no text. Extra
+attributes, such as a class, go on the `<svg>`; size them in the site's CSS (`.icon`). The
+published layout uses them in the footer.
+
 ## Roles
 
 If your user model implements `PrismCms\Contracts\HasAdminRole`, non-admins can't change the
@@ -234,4 +243,5 @@ from git tags; `composer.json` has no `version` field.
 
 ## License
 
-MIT
+MIT. The icons in `resources/icons` are [Font Awesome Free](https://fontawesome.com/license/free)
+(CC BY 4.0); each file keeps its credit.

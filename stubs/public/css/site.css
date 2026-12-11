@@ -99,5 +99,9 @@ main > section { padding-block: var(--space-xl); }
 .site-footer { background: var(--ground-deepest); border-top: 1px solid var(--rule); padding-block: var(--space-l); color: var(--text-dim); font-size: var(--step--1); }
 .footer-inner { display: flex; flex-wrap: wrap; gap: var(--space-m); justify-content: space-between; }
 .contact-details { font-style: normal; display: flex; flex-direction: column; gap: 0.25rem; }
+.contact-details > * { display: inline-flex; align-items: flex-start; gap: 0.5em; }
 .social-links { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--space-s); }
+.social-links a { display: inline-flex; padding: 0.25em; }
+.icon { width: 1.1em; height: 1.1em; flex: none; margin-top: 0.15em; }
+.social-links .icon { width: 1.4em; height: 1.4em; margin: 0; }
 .copyright { margin: 0; }
