@@ -54,4 +54,16 @@ return [
     */
     'routes' => true,
 
+    /*
+    | Who may see the public site (PrismCms\Enums\LaunchMode): 'gate' shows a coming-soon page
+    | (503) to everyone but signed-in users and browsers that opened the preview link,
+    | /prism/preview/{preview_token}; 'noindex' shows the site but keeps it out of search
+    | engines; 'live' is the launched site, with an open robots.txt and a sitemap. Both 'gate'
+    | and 'noindex' send X-Robots-Tag: noindex. Change the token to revoke every preview link.
+    */
+    'launch' => [
+        'mode' => env('PRISM_LAUNCH_MODE', 'live'),
+        'preview_token' => env('PRISM_PREVIEW_TOKEN'),
+    ],
+
 ];
