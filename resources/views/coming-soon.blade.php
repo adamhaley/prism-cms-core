@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="{{ asset('css/site.css') }}">
     <x-prism::theme />
     <style>
-        .prism-coming-soon { min-height: 100vh; display: grid; place-content: center; gap: var(--space-m, 1.5rem); padding: var(--gutter, 1.5rem); text-align: center; background: var(--ground, #fff); color: var(--text, #222); font-family: var(--font-body, system-ui, sans-serif); }
+        .prism-coming-soon { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: var(--space-m, 1.5rem); padding: var(--gutter, 1.5rem); text-align: center; background: var(--ground, #fff); color: var(--text, #222); font-family: var(--font-body, system-ui, sans-serif); }
         .prism-coming-soon h1 { margin: 0; font-family: var(--font-display, inherit); font-size: var(--step-4, 2.5rem); letter-spacing: var(--tracking-display, normal); color: var(--logo-color, inherit); }
         .prism-coming-soon p { margin: 0; max-width: 36rem; font-size: var(--step-1, 1.25rem); color: var(--text-dim, inherit); }
         .prism-coming-soon a { color: var(--highlight, inherit); }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PrismCms\Tests\Http\Middleware;
 
+use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -121,5 +122,11 @@ class ApplyLaunchModeTest extends TestCase
         config(['prism.launch.mode' => 'live']);
 
         $this->get('/')->assertOk()->assertHeaderMissing('X-Robots-Tag');
+    }
+
+    #[Test]
+    public function it_is_in_the_kernels_web_group_so_a_real_app_keeps_it(): void
+    {
+        $this->assertContains(ApplyLaunchMode::class, app(Kernel::class)->getMiddlewareGroups()['web']);
     }
 }
