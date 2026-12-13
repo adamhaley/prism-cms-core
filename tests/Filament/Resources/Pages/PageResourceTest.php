@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace PrismCms\Tests\Filament\Resources\Pages;
 
+use Filament\Actions\Testing\TestAction;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
+use PrismCms\Filament\Pages\EditRecord;
 use PrismCms\Filament\Resources\Pages\PageResource;
 use PrismCms\Filament\Resources\Pages\Pages\CreatePage;
 use PrismCms\Filament\Resources\Pages\Pages\EditPage;
@@ -17,6 +19,7 @@ use PrismCms\Tests\Fixtures\User;
 use PrismCms\Tests\TestCase;
 
 #[CoversClass(PageResource::class)]
+#[CoversClass(EditRecord::class)]
 class PageResourceTest extends TestCase
 {
     private User $user;
@@ -60,6 +63,25 @@ class PageResourceTest extends TestCase
             ->assertHasNoFormErrors();
 
         $this->assertDatabaseHas('pages', ['id' => $page->id, 'parent_id' => null, 'path' => 'audits']);
+    }
+
+    #[Test]
+    public function the_delete_button_is_not_in_the_header(): void
+    {
+        $page = Page::factory()->create();
+
+        Livewire::test(EditPage::class, ['record' => $page->getRouteKey()])->assertActionDoesNotExist('delete');
+    }
+
+    #[Test]
+    public function the_delete_button_with_the_form_buttons_deletes_the_page(): void
+    {
+        $page = Page::factory()->create();
+
+        Livewire::test(EditPage::class, ['record' => $page->getRouteKey()])
+            ->callAction(TestAction::make('delete')->schemaComponent('form-actions', schema: 'content'));
+
+        $this->assertModelMissing($page);
     }
 
     #[Test]
