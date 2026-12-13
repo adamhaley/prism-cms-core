@@ -54,6 +54,25 @@ use PrismCms\Filament\PrismCmsPlugin;
 $panel->plugin(PrismCmsPlugin::make());
 ```
 
+### Edit screens
+
+A site's own Filament resources extend `PrismCms\Filament\Pages\EditRecord` for their edit
+page, as the package's do, so every admin screen puts Delete with Save and Cancel at the foot
+of the form rather than in the header:
+
+```php
+use PrismCms\Filament\Pages\EditRecord;
+
+class EditTalk extends EditRecord
+{
+    protected static string $resource = TalkResource::class;
+}
+```
+
+A site that needs something else overrides the usual methods: `getDeleteFormAction()` to
+change Delete (or hide it with `->hidden()`), `getFormActions()` for the whole row, and
+`getHeaderActions()` to add header buttons.
+
 ## Coding agents
 
 The package ships Laravel Boost guidelines (`resources/boost/guidelines/core.md`): how a Prism

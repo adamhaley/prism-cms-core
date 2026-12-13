@@ -22,5 +22,9 @@ templates and site settings edited in the admin at `/admin`.
 - **Package code stays in the package:** models, the Filament resources and settings come from
   `vendor/adamhaley/prism-cms-core`. Change the site's published files, never `vendor/`; a
   change every site needs belongs in the package.
+- **Admin edit screens:** a site's own Filament resources' edit pages extend
+  `PrismCms\Filament\Pages\EditRecord`, not Filament's `EditRecord`, and don't add Delete
+  to `getHeaderActions()`: Delete sits with Save and Cancel. For a site-specific difference,
+  override `getDeleteFormAction()`, `getFormActions()` or `getHeaderActions()` in that page.
 - **Admin access:** outside `local`, Filament admits only users whose model implements
   `FilamentUser`.
