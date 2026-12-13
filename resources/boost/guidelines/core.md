@@ -25,6 +25,11 @@ templates and site settings edited in the admin at `/admin`.
 - **Navigation:** the layout renders the main nav with `<x-prism::nav :page="$page" />`
   (child pages become dropdowns, phone menu included). Style its classes (README,
   "Navigation"); don't hand-write a nav in the layout.
+- **Launch mode:** `PRISM_LAUNCH_MODE` (`gate`, `noindex`, `live`) decides who sees the site
+  and what search engines may index; Prism serves the coming-soon page, `robots.txt` and
+  `sitemap.xml` (README, "Launch mode"). Don't add a site-level coming-soon gate or a static
+  `public/robots.txt`; add a module's or site's URLs to the sitemap through
+  `PrismCms\Launch\Sitemap`.
 - **Admin edit screens:** a site's own Filament resources' edit pages extend
   `PrismCms\Filament\Pages\EditRecord`, not Filament's `EditRecord`, and don't add Delete
   to `getHeaderActions()`: Delete sits with Save and Cancel. For a site-specific difference,

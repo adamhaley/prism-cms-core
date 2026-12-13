@@ -264,6 +264,36 @@ The package registers `/` (`page.home`) and a fallback route (`page.show`) that 
 other URL to a page by its path. Drafts are visible only to signed-in users. Set
 `prism.routes` to `false` to register `PrismCms\Http\Controllers\PageController` yourself.
 
+## Launch mode
+
+`PRISM_LAUNCH_MODE` in `.env` sets who sees the public site, per environment:
+
+| Mode | Visitors see | Search engines |
+|---|---|---|
+| `gate` | a coming-soon page (503, `Retry-After`) | `X-Robots-Tag: noindex`, `robots.txt` disallows all |
+| `noindex` | the site | `X-Robots-Tag: noindex`, `robots.txt` disallows all |
+| `live` | the site | open `robots.txt` naming `/sitemap.xml` |
+
+The default is `live`, so an existing install is unchanged; `prism:install` starts a fresh one
+at `gate`. An unknown value gates the site.
+
+Behind the gate, signed-in users, the admin panel and Livewire still get through. Anyone else
+opens `/prism/preview/{PRISM_PREVIEW_TOKEN}` once, which sets a cookie for that browser.
+Changing the token revokes every earlier preview link.
+
+The coming-soon page uses the site's stylesheet, theme, name (`APP_NAME`) and contact email.
+Publish it to change it: `php artisan vendor:publish --tag=prism-views`.
+
+`/robots.txt` and `/sitemap.xml` follow the mode. Delete `public/robots.txt` (Laravel's
+default), which the web server would serve first; `prism:install` removes the default one.
+The sitemap lists published pages; modules and sites add their own URLs:
+
+```php
+app(\PrismCms\Launch\Sitemap::class)->register(fn () => [
+    ['url' => '/insights/first-post', 'lastmod' => now()],
+]);
+```
+
 ## Development
 
 Tests run against MySQL (database `prism_cms_core_test`, user `root`, no password):

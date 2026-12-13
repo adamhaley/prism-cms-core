@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use PrismCms\Body\TokenRegistry;
 use PrismCms\Console\InstallCommand;
+use PrismCms\Http\Middleware\ApplyLaunchMode;
+use PrismCms\Launch\Sitemap;
 use PrismCms\Policies\PagePolicy;
 
 class PrismCmsServiceProvider extends ServiceProvider
@@ -17,6 +19,7 @@ class PrismCmsServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/../config/prism.php', 'prism');
         $this->app->singleton(TokenRegistry::class);
+        $this->app->singleton(Sitemap::class);
     }
 
     public function boot(): void
@@ -35,6 +38,14 @@ class PrismCmsServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([InstallCommand::class]);
         }
+
+        $this->publishes([
+            __DIR__.'/../resources/views/coming-soon.blade.php' => resource_path('views/vendor/prism/coming-soon.blade.php'),
+        ], 'prism-views');
+
+        // The launch mode (coming-soon gate, noindex) covers every web route, the site's own too.
+        $this->app['router']->pushMiddlewareToGroup('web', ApplyLaunchMode::class);
+        $this->loadRoutesFrom(__DIR__.'/../routes/launch.php');
 
         if (config('prism.routes')) {
             $this->loadRoutesFrom(__DIR__.'/../routes/web.php');

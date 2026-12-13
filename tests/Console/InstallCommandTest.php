@@ -194,6 +194,37 @@ class InstallCommandTest extends TestCase
     }
 
     #[Test]
+    public function it_starts_a_fresh_install_behind_the_gate_with_its_own_preview_token(): void
+    {
+        file_put_contents($this->site.'/.env', "APP_NAME=Site\n");
+
+        $this->artisan('prism:install')->assertSuccessful();
+
+        $this->assertMatchesRegularExpression('/PRISM_LAUNCH_MODE=gate\nPRISM_PREVIEW_TOKEN=\w{40}\n/', (string) file_get_contents($this->site.'/.env'));
+    }
+
+    #[Test]
+    public function it_leaves_a_launch_mode_the_site_already_set(): void
+    {
+        file_put_contents($this->site.'/.env', "PRISM_LAUNCH_MODE=live\n");
+
+        $this->artisan('prism:install')->assertSuccessful();
+
+        $this->assertSame("PRISM_LAUNCH_MODE=live\n", file_get_contents($this->site.'/.env'));
+    }
+
+    #[Test]
+    public function it_removes_only_laravels_default_robots_txt(): void
+    {
+        (new Filesystem)->ensureDirectoryExists($this->site.'/public');
+        file_put_contents($this->site.'/public/robots.txt', "User-agent: *\nDisallow:\n");
+
+        $this->artisan('prism:install')->assertSuccessful();
+
+        $this->assertFileDoesNotExist($this->site.'/public/robots.txt');
+    }
+
+    #[Test]
     public function it_creates_one_published_home_page(): void
     {
         $this->artisan('prism:install');
