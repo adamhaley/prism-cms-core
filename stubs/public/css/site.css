@@ -64,9 +64,44 @@ h3 { font-size: var(--step-1); }
 .header-inner { display: flex; flex-wrap: wrap; gap: var(--space-m); align-items: center; justify-content: space-between; padding-block: var(--space-s); }
 .site-name { font: 700 var(--step-1) var(--font-display); color: var(--logo-color); text-decoration: none; }
 .site-name img, .site-name svg { height: var(--logo-height); width: auto; }
-.site-nav { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-m); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Main navigation (<x-prism::nav />). A page with published children is a .has-dropdown
+   item: its link, a .nav-subtoggle button and a .nav-dropdown list. With script the header
+   gets .js-nav (and .nav-open while the phone menu is open); the Menu button's visibility
+   decides when the phone menu applies. */
+.site-nav ul { list-style: none; margin: 0; padding: 0; }
+.site-nav > ul { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-m); }
 .site-nav a { color: var(--text); text-decoration: none; }
-.site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--highlight); }
+.site-nav a:hover, .site-nav a[aria-current="page"], .is-current-section > a { color: var(--highlight); }
+.nav-toggle { display: none; font: inherit; color: var(--text); background: none; border: 1px solid var(--rule); border-radius: 0.3rem; padding: 0.4rem 0.8rem; cursor: pointer; }
+.nav-caret { width: 0.7em; height: 0.7em; margin-left: 0.3em; vertical-align: 0.05em; }
+.has-dropdown { position: relative; display: flex; align-items: center; }
+.nav-subtoggle { display: none; align-items: center; padding: 0.3rem; margin-left: 0.1rem; color: var(--text); background: none; border: 0; cursor: pointer; }
+.nav-subtoggle .nav-caret { margin: 0; transition: transform 0.2s ease; }
+.nav-subtoggle[aria-expanded="true"] .nav-caret { transform: rotate(180deg); }
+.js-nav .nav-subtoggle { display: inline-flex; }
+.js-nav .has-dropdown > a .nav-caret { display: none; }
+.nav-dropdown { display: none; position: absolute; top: 100%; left: 0; z-index: 10; min-width: 14rem; padding: var(--space-xs) 0; background: var(--ground-raised); border: 1px solid var(--rule); border-radius: 0.3rem; box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.15); }
+.nav-dropdown a { display: block; padding: var(--space-xs) var(--space-s); }
+.nav-subtoggle[aria-expanded="true"] + .nav-dropdown { display: block; }
+@media (hover: hover) {
+  .has-dropdown:hover .nav-dropdown { display: block; }
+}
+header:not(.js-nav) .has-dropdown:focus-within .nav-dropdown { display: block; }
+
+@media (max-width: 48rem) {
+  .js-nav .nav-toggle { display: inline-block; }
+  .js-nav .site-nav { display: none; width: 100%; }
+  .js-nav.nav-open .site-nav { display: block; }
+  .js-nav .site-nav > ul { flex-direction: column; align-items: stretch; gap: 0; }
+  .js-nav .site-nav li + li { border-top: 1px solid var(--rule); }
+  .js-nav .site-nav a { display: block; padding-block: var(--space-xs); }
+  /* The phone menu lists child pages under their parent */
+  .has-dropdown { display: block; }
+  .js-nav .nav-subtoggle { display: none; }
+  .nav-dropdown, .has-dropdown:hover .nav-dropdown { display: block; position: static; min-width: 0; padding: 0 0 0 var(--space-s); background: none; border: 0; box-shadow: none; }
+}
 
 main > section { padding-block: var(--space-xl); }
 .hero { background: var(--ground-raised); }

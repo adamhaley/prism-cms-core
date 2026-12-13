@@ -1,12 +1,6 @@
 @props(['page'])
 @php
     $settings = config('prism.models.site_setting')::current();
-    $navPages = config('prism.models.page')::query()
-        ->where('is_published', true)
-        ->where('show_in_nav', true)
-        ->whereNull('parent_id')
-        ->orderBy('sort_order')
-        ->get();
     $isHome = $page->template->isHome();
 @endphp
 <!DOCTYPE html>
@@ -29,14 +23,7 @@
     <header class="site-header">
         <div class="container header-inner">
             <a class="site-name" href="/" @if ($isHome) aria-current="page" @endif>{{ config('app.name') }}</a>
-            @if ($navPages->isNotEmpty())
-                <nav class="site-nav" aria-label="Main">
-                    @foreach ($navPages as $navPage)
-                        <a href="{{ $navPage->nav_anchor ? ($isHome ? '' : '/').'#'.ltrim($navPage->nav_anchor, '#') : $navPage->url() }}"
-                           @if ($navPage->is($page)) aria-current="page" @endif>{{ $navPage->title }}</a>
-                    @endforeach
-                </nav>
-            @endif
+            <x-prism::nav :page="$page" />
         </div>
     </header>
 
