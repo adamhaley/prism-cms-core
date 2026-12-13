@@ -1,3 +1,10 @@
+# [0.10.0](https://github.com/adamhaley/prism-cms-core/compare/v0.9.0...v0.10.0) (2026-12-13)
+
+
+### Features
+
+* launch mode with a coming-soon gate, robots.txt and sitemap ([73c806b](https://github.com/adamhaley/prism-cms-core/commit/73c806b9c363109bc7a64129688a96ef8f7a8800))
+
 # [0.9.0](https://github.com/adamhaley/prism-cms-core/compare/v0.8.0...v0.9.0) (2026-12-13)
 
 
