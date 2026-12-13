@@ -1,3 +1,10 @@
+## [0.10.1](https://github.com/adamhaley/prism-cms-core/compare/v0.10.0...v0.10.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* apply the launch mode in apps, not only in tests ([cec3fcb](https://github.com/adamhaley/prism-cms-core/commit/cec3fcb4814568143e3add08b498667c980cdd6d))
+
 # [0.10.0](https://github.com/adamhaley/prism-cms-core/compare/v0.9.0...v0.10.0) (2026-12-13)
 
 
