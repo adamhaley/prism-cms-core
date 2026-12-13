@@ -1,3 +1,10 @@
+# [0.9.0](https://github.com/adamhaley/prism-cms-core/compare/v0.8.0...v0.9.0) (2026-12-13)
+
+
+### Features
+
+* a shared nav component with dropdowns for child pages ([f52eac0](https://github.com/adamhaley/prism-cms-core/commit/f52eac0786982d1375b7d51db9c2474c807945c8))
+
 # [0.8.0](https://github.com/adamhaley/prism-cms-core/compare/v0.7.0...v0.8.0) (2026-12-13)
 
 
