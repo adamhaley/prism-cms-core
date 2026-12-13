@@ -54,6 +54,21 @@ use PrismCms\Filament\PrismCmsPlugin;
 $panel->plugin(PrismCmsPlugin::make());
 ```
 
+### Navigation
+
+The site's layout renders the main navigation with `<x-prism::nav :page="$page" />`: the
+published top-level pages marked "show in navigation", in order. A page with published
+children becomes a dropdown: its link, a button that opens the list (also on hover where the
+device has hover), Escape and moving focus away close it, and the phone menu lists the
+children under their parent. The component carries its own script, including the phone
+menu's Menu button.
+
+Style it in the site's stylesheet: `.site-nav`, `.nav-toggle`, `.has-dropdown`,
+`.is-current-section`, `.nav-subtoggle`, `.nav-dropdown`, `.nav-caret`, and on the header
+`.js-nav` (the script is running) and `.nav-open` (the phone menu is open). The Menu
+button's visibility decides when the phone menu applies, so the breakpoint lives in the
+stylesheet. The stub `site.css` has a working set. Publish the views to change the markup.
+
 ### Edit screens
 
 A site's own Filament resources extend `PrismCms\Filament\Pages\EditRecord` for their edit

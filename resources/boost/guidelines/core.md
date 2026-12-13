@@ -22,6 +22,9 @@ templates and site settings edited in the admin at `/admin`.
 - **Package code stays in the package:** models, the Filament resources and settings come from
   `vendor/adamhaley/prism-cms-core`. Change the site's published files, never `vendor/`; a
   change every site needs belongs in the package.
+- **Navigation:** the layout renders the main nav with `<x-prism::nav :page="$page" />`
+  (child pages become dropdowns, phone menu included). Style its classes (README,
+  "Navigation"); don't hand-write a nav in the layout.
 - **Admin edit screens:** a site's own Filament resources' edit pages extend
   `PrismCms\Filament\Pages\EditRecord`, not Filament's `EditRecord`, and don't add Delete
   to `getHeaderActions()`: Delete sits with Save and Cancel. For a site-specific difference,
