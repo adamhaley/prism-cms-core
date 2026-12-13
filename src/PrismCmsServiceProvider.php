@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PrismCms;
 
+use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -44,7 +45,9 @@ class PrismCmsServiceProvider extends ServiceProvider
         ], 'prism-views');
 
         // The launch mode (coming-soon gate, noindex) covers every web route, the site's own too.
-        $this->app['router']->pushMiddlewareToGroup('web', ApplyLaunchMode::class);
+        // Added through the HTTP kernel: it copies its groups onto the router for each request,
+        // which would drop middleware pushed onto the router's group directly.
+        $this->app->make(Kernel::class)->appendMiddlewareToGroup('web', ApplyLaunchMode::class);
         $this->loadRoutesFrom(__DIR__.'/../routes/launch.php');
 
         if (config('prism.routes')) {
