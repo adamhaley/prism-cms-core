@@ -1,3 +1,10 @@
+# [0.8.0](https://github.com/adamhaley/prism-cms-core/compare/v0.7.0...v0.8.0) (2026-12-13)
+
+
+### Features
+
+* put Delete with the form buttons on edit screens ([a334bba](https://github.com/adamhaley/prism-cms-core/commit/a334bba960eccf89e7ee871881ba3a71649169ce))
+
 # [0.7.0](https://github.com/adamhaley/prism-cms-core/compare/v0.6.1...v0.7.0) (2026-12-11)
 
 
