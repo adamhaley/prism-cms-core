@@ -1,3 +1,10 @@
+## [0.11.2](https://github.com/adamhaley/prism-cms-core/compare/v0.11.1...v0.11.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* run the preview export from the app's folder ([1b7b3d3](https://github.com/adamhaley/prism-cms-core/commit/1b7b3d3e46a3f3bf2510edc5a78025bc46fce34f))
+
 ## [0.11.1](https://github.com/adamhaley/prism-cms-core/compare/v0.11.0...v0.11.1) (2026-12-14)
 
 
