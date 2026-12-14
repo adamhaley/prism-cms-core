@@ -27,7 +27,7 @@ case "$PULL_FROM" in
   preview)
     : "${PULL_PREVIEW:?}"
     container="$PULL_PREVIEW-preview-php"
-    ssh "$PULL_HOST" "chown agent $tmp && cd / && sudo -iu agent bash -c 'export XDG_RUNTIME_DIR=/run/user/\$(id -u) && podman exec $container rm -rf /tmp/prism-content && podman exec $container php artisan prism:content-export --path=/tmp/prism-content && podman cp $container:/tmp/prism-content/. $tmp/'"
+    ssh "$PULL_HOST" "chown agent $tmp && cd / && sudo -iu agent bash -c 'export XDG_RUNTIME_DIR=/run/user/\$(id -u) && podman exec $container rm -rf /tmp/prism-content && podman exec -w /app $container php artisan prism:content-export --path=/tmp/prism-content && podman cp $container:/tmp/prism-content/. $tmp/'"
     ;;
   *) echo "PULL_FROM must be server or preview" >&2; exit 2 ;;
 esac
