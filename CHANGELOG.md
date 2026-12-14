@@ -1,3 +1,10 @@
+# [0.11.0](https://github.com/adamhaley/prism-cms-core/compare/v0.10.1...v0.11.0) (2026-12-14)
+
+
+### Features
+
+* content snapshot to seed fresh databases with real content ([a8a82a6](https://github.com/adamhaley/prism-cms-core/commit/a8a82a6fd092b3cca252867ab9b907e96901ab27))
+
 ## [0.10.1](https://github.com/adamhaley/prism-cms-core/compare/v0.10.0...v0.10.1) (2026-12-13)
 
 
