@@ -30,6 +30,11 @@ templates and site settings edited in the admin at `/admin`.
   `sitemap.xml` (README, "Launch mode"). Don't add a site-level coming-soon gate or a static
   `public/robots.txt`; add a module's or site's URLs to the sitemap through
   `PrismCms\Launch\Sitemap`.
+- **Content snapshot:** `database/seeders/content/` holds the site's real content, written by
+  `php artisan prism:content-export` (usually through `.scripts/pull-content.sh`) and imported
+  by `PrismCms\Snapshot\ContentSnapshotSeeder` into empty tables. Never edit `snapshot.json`
+  by hand; list the site's own content tables in `prism.snapshot.tables` (README, "Content
+  snapshot").
 - **Admin edit screens:** a site's own Filament resources' edit pages extend
   `PrismCms\Filament\Pages\EditRecord`, not Filament's `EditRecord`, and don't add Delete
   to `getHeaderActions()`: Delete sits with Save and Cancel. For a site-specific difference,

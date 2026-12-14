@@ -87,6 +87,7 @@ class InstallCommand extends Command
 
         $files->ensureDirectoryExists(dirname($to));
         $files->copy($from, $to);
+        $files->chmod($to, fileperms($from) & 0777);
         $this->components->twoColumnDetail($relative, '<fg=green>written</>');
     }
 

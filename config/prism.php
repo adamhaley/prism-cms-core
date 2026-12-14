@@ -66,4 +66,17 @@ return [
         'preview_token' => env('PRISM_PREVIEW_TOKEN'),
     ],
 
+    /*
+    | The content snapshot: `php artisan prism:content-export` writes the site's content to
+    | `path` (snapshot.json and the files it uses), and PrismCms\Snapshot\ContentSnapshotSeeder
+    | imports it into an empty database. Core and modules register their tables; list the
+    | site's own here, after the tables they point to. `drafts` also exports unpublished rows:
+    | only for a private repository.
+    */
+    'snapshot' => [
+        'path' => 'database/seeders/content',
+        'tables' => [],
+        'drafts' => false,
+    ],
+
 ];
