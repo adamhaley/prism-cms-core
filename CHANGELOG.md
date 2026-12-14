@@ -1,3 +1,10 @@
+## [0.11.1](https://github.com/adamhaley/prism-cms-core/compare/v0.11.0...v0.11.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* use an absolute snapshot path as given ([ee5e1a6](https://github.com/adamhaley/prism-cms-core/commit/ee5e1a6c7ed22728ce1f2624662f11be866366f0))
+
 # [0.11.0](https://github.com/adamhaley/prism-cms-core/compare/v0.10.1...v0.11.0) (2026-12-14)
 
 
