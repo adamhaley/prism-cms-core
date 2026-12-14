@@ -320,7 +320,8 @@ overwrites content edited in the admin.
 modules register theirs (the blog's published posts, for example). Add the site's own in
 `prism.snapshot.tables`, after the tables they point to. Users, sessions, queues and leads can
 never be exported. Unpublished rows stay out unless `prism.snapshot.drafts` is true, which is
-only for a private repository.
+only for a private repository, or the export runs with `--drafts` (an agent preview carrying
+its owner's work across a rebuild, never committed).
 
 **Pulling from production.** `prism:install` adds `.scripts/pull-content.sh`, which runs the
 export where the content is edited (the production server, or an agent preview before launch)

@@ -76,6 +76,18 @@ class ContentSnapshotTest extends TestCase
     }
 
     #[Test]
+    public function a_preview_can_carry_its_drafts_across_a_rebuild(): void
+    {
+        Page::factory()->draft()->create(['slug' => 'secret']);
+
+        $this->artisan('prism:content-export', ['--path' => $this->base, '--drafts' => true])->assertSuccessful();
+        Schema::withoutForeignKeyConstraints(fn () => Page::query()->delete());
+        (new ContentSnapshotSeeder)->run($this->base);
+
+        $this->assertTrue(Page::query()->where('slug', 'secret')->exists());
+    }
+
+    #[Test]
     public function files_a_page_uses_travel_with_the_snapshot(): void
     {
         Storage::disk('public')->put('pages/hero.jpg', 'hero');

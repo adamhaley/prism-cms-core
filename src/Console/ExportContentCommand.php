@@ -23,7 +23,9 @@ use Symfony\Component\Console\Attribute\AsCommand;
 #[AsCommand(name: 'prism:content-export')]
 class ExportContentCommand extends Command
 {
-    protected $signature = 'prism:content-export {--path= : Write here instead of the configured snapshot folder}';
+    protected $signature = 'prism:content-export
+        {--path= : Write here instead of the configured snapshot folder}
+        {--drafts : Keep unpublished rows too (a preview carrying its owner\'s work across a rebuild)}';
 
     protected $description = "Export the site's content to a snapshot that seeds fresh databases";
 
@@ -46,7 +48,7 @@ class ExportContentCommand extends Command
 
             $query = DB::table($table)->orderBy('id');
 
-            if ($scope !== null && ! ContentTables::includesDrafts()) {
+            if ($scope !== null && ! $this->option('drafts') && ! ContentTables::includesDrafts()) {
                 $scope($query);
             }
 
