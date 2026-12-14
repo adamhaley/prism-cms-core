@@ -1,3 +1,10 @@
+# [0.12.0](https://github.com/adamhaley/prism-cms-core/compare/v0.11.2...v0.12.0) (2026-12-14)
+
+
+### Features
+
+* export drafts on request with --drafts ([312373c](https://github.com/adamhaley/prism-cms-core/commit/312373cdff5c9d9ffbe0934a79ca997b40a816b2))
+
 ## [0.11.2](https://github.com/adamhaley/prism-cms-core/compare/v0.11.1...v0.11.2) (2026-12-14)
 
 
