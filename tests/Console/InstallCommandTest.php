@@ -80,6 +80,14 @@ class InstallCommandTest extends TestCase
     }
 
     #[Test]
+    public function it_publishes_the_content_pull_script_executable(): void
+    {
+        $this->artisan('prism:install')->assertSuccessful();
+
+        $this->assertTrue(is_executable($this->site.'/.scripts/pull-content.sh'));
+    }
+
+    #[Test]
     public function it_keeps_files_the_site_has_changed(): void
     {
         $this->artisan('prism:install');

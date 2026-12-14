@@ -294,6 +294,47 @@ app(\PrismCms\Launch\Sitemap::class)->register(fn () => [
 ]);
 ```
 
+## Content snapshot
+
+The content edited in the admin lives in the database, so a fresh database (a new developer, a
+preview, a test of the seeders) would otherwise start from the starter content. A snapshot keeps
+the real content in the repository:
+
+```bash
+php artisan prism:content-export      # writes database/seeders/content/
+```
+
+It writes `snapshot.json` (the content tables' rows) and copies the public-disk files those rows
+use (image fields, and `/storage/…` images in bodies) next to it at the same paths. Commit the
+folder. Call the seeder first in `DatabaseSeeder`, so the starter seeders only fill what the
+snapshot lacks:
+
+```php
+$this->call(\PrismCms\Snapshot\ContentSnapshotSeeder::class);
+```
+
+It inserts rows with their original ids, and only into empty tables: seeding again never
+overwrites content edited in the admin.
+
+**Which tables.** Core exports `pages` (published ones), `site_settings` and `social_links`;
+modules register theirs (the blog's published posts, for example). Add the site's own in
+`prism.snapshot.tables`, after the tables they point to. Users, sessions, queues and leads can
+never be exported. Unpublished rows stay out unless `prism.snapshot.drafts` is true, which is
+only for a private repository.
+
+**Pulling from production.** `prism:install` adds `.scripts/pull-content.sh`, which runs the
+export where the content is edited (the production server, or an agent preview before launch)
+and copies the result into the repository. Set its source in `.scripts/pull-content.env`; the
+script's header lists the settings. Then review the change and commit it.
+
+A module registers its tables in its service provider's `boot()`, with a scope for its public
+rows:
+
+```php
+app(\PrismCms\Snapshot\ContentTables::class)
+    ->register('blog_posts', fn ($query) => $query->whereNotNull('published_at'));
+```
+
 ## Development
 
 Tests run against MySQL (database `prism_cms_core_test`, user `root`, no password):

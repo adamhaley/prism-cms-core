@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace PrismCms;
 
 use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use PrismCms\Body\TokenRegistry;
+use PrismCms\Console\ExportContentCommand;
 use PrismCms\Console\InstallCommand;
 use PrismCms\Http\Middleware\ApplyLaunchMode;
 use PrismCms\Launch\Sitemap;
 use PrismCms\Policies\PagePolicy;
+use PrismCms\Snapshot\ContentTables;
 
 class PrismCmsServiceProvider extends ServiceProvider
 {
@@ -21,6 +24,11 @@ class PrismCmsServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../config/prism.php', 'prism');
         $this->app->singleton(TokenRegistry::class);
         $this->app->singleton(Sitemap::class);
+        // Core's content, in foreign-key order: settings before their social links.
+        $this->app->singleton(ContentTables::class, fn (): ContentTables => (new ContentTables)
+            ->register('pages', fn (Builder $query) => $query->where('is_published', true))
+            ->register('site_settings')
+            ->register('social_links'));
     }
 
     public function boot(): void
@@ -37,7 +45,7 @@ class PrismCmsServiceProvider extends ServiceProvider
         Gate::policy(config('prism.models.page'), PagePolicy::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([InstallCommand::class]);
+            $this->commands([InstallCommand::class, ExportContentCommand::class]);
         }
 
         $this->publishes([
