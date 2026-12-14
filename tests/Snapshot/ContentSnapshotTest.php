@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PrismCms\Console\ExportContentCommand;
 use PrismCms\Models\Page;
+use PrismCms\Snapshot\ContentSnapshot;
 use PrismCms\Snapshot\ContentSnapshotSeeder;
 use PrismCms\Snapshot\ContentTables;
 use PrismCms\Tests\TestCase;
@@ -19,6 +20,7 @@ use PrismCms\Tests\TestCase;
 #[CoversClass(ExportContentCommand::class)]
 #[CoversClass(ContentSnapshotSeeder::class)]
 #[CoversClass(ContentTables::class)]
+#[CoversClass(ContentSnapshot::class)]
 class ContentSnapshotTest extends TestCase
 {
     private string $base;
@@ -97,6 +99,14 @@ class ContentSnapshotTest extends TestCase
         (new ContentSnapshotSeeder)->run($this->base);
 
         $this->assertSame(['Edited in the admin'], Page::query()->pluck('title')->all());
+    }
+
+    #[Test]
+    public function an_absolute_snapshot_path_is_used_as_given(): void
+    {
+        config(['prism.snapshot.path' => $this->base]);
+
+        $this->assertSame($this->base, ContentSnapshot::path());
     }
 
     #[Test]

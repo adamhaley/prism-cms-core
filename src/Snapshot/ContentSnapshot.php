@@ -9,8 +9,11 @@ class ContentSnapshot
 {
     public const string File = 'snapshot.json';
 
+    /** The configured folder: relative to the app's root, or absolute as given. */
     public static function path(): string
     {
-        return base_path((string) config('prism.snapshot.path', 'database/seeders/content'));
+        $path = (string) config('prism.snapshot.path', 'database/seeders/content');
+
+        return str_starts_with($path, '/') ? $path : base_path($path);
     }
 }
