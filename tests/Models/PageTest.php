@@ -36,6 +36,28 @@ class PageTest extends TestCase
     }
 
     #[Test]
+    public function a_new_page_goes_after_the_others_on_its_level(): void
+    {
+        $services = Page::factory()->create(['slug' => 'services', 'sort_order' => 4]);
+        Page::factory()->create(['slug' => 'audits', 'parent_id' => $services->id, 'sort_order' => 7]);
+
+        $page = Page::factory()->create(['slug' => 'about']);
+        $child = Page::factory()->create(['slug' => 'training', 'parent_id' => $services->id]);
+
+        $this->assertSame([5, 8], [$page->sort_order, $child->sort_order]);
+    }
+
+    #[Test]
+    public function a_new_page_keeps_a_given_position(): void
+    {
+        Page::factory()->create(['slug' => 'services', 'sort_order' => 4]);
+
+        $page = Page::factory()->create(['slug' => 'about', 'sort_order' => 0]);
+
+        $this->assertSame(0, $page->sort_order);
+    }
+
+    #[Test]
     public function it_updates_descendant_paths_when_a_slug_changes(): void
     {
         $parent = Page::factory()->create(['slug' => 'services']);

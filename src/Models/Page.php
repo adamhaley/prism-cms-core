@@ -28,6 +28,7 @@ use PrismCms\Database\Factories\PageFactory;
  * @property ?string $slug
  * @property string $path
  * @property PageTemplate $template
+ * @property int $sort_order
  * @property ?string $body
  * @property list<string>|null $bullets
  * @property list<array{label: string, url: string, style: string}>|null $buttons
@@ -68,6 +69,11 @@ class Page extends Model
             $page->path = $page->template->isHome()
                 ? ''
                 : ltrim(($page->parent?->path ?? '').'/'.$page->slug, '/');
+        });
+
+        // Last on its level unless given a position, so a new page doesn't jump to the front of the nav.
+        static::creating(function (Page $page): void {
+            $page->sort_order ??= (static::query()->where('parent_id', $page->parent_id)->max('sort_order') ?? -1) + 1;
         });
 
         static::saved(function (Page $page): void {
