@@ -20,6 +20,7 @@ use PrismCms\Tests\TestCase;
 
 #[CoversClass(PageResource::class)]
 #[CoversClass(EditRecord::class)]
+#[CoversClass(ListPages::class)]
 class PageResourceTest extends TestCase
 {
     private User $user;
@@ -38,6 +39,54 @@ class PageResourceTest extends TestCase
         $pages = Page::factory()->count(2)->create();
 
         Livewire::test(ListPages::class)->assertCanSeeTableRecords($pages);
+    }
+
+    #[Test]
+    public function it_lists_top_level_pages_in_their_nav_order_by_default(): void
+    {
+        $second = Page::factory()->create(['slug' => 'about', 'sort_order' => 2]);
+        $first = Page::factory()->create(['slug' => 'services', 'sort_order' => 1]);
+        $child = Page::factory()->create(['slug' => 'audits', 'parent_id' => $first->id]);
+
+        Livewire::test(ListPages::class)
+            ->assertCanSeeTableRecords([$first, $second], inOrder: true)
+            ->assertCanNotSeeTableRecords([$child]);
+    }
+
+    #[Test]
+    public function it_lists_every_page_by_path_on_the_all_pages_tab(): void
+    {
+        $services = Page::factory()->create(['slug' => 'services', 'sort_order' => 1]);
+        $audits = Page::factory()->create(['slug' => 'audits', 'parent_id' => $services->id]);
+        $about = Page::factory()->create(['slug' => 'about', 'sort_order' => 2]);
+
+        Livewire::test(ListPages::class)
+            ->set('activeTab', 'all')
+            ->assertCanSeeTableRecords([$about, $services, $audits], inOrder: true);
+    }
+
+    #[Test]
+    public function it_reorders_top_level_pages(): void
+    {
+        $about = Page::factory()->create(['slug' => 'about', 'sort_order' => 1]);
+        $services = Page::factory()->create(['slug' => 'services', 'sort_order' => 2]);
+
+        Livewire::test(ListPages::class)->call('reorderTable', [(string) $services->id, (string) $about->id]);
+
+        $this->assertSame(['services', 'about'], Page::query()->orderBy('sort_order')->pluck('slug')->all());
+    }
+
+    #[Test]
+    public function it_does_not_reorder_pages_on_the_all_pages_tab(): void
+    {
+        $about = Page::factory()->create(['slug' => 'about', 'sort_order' => 1]);
+        $services = Page::factory()->create(['slug' => 'services', 'sort_order' => 2]);
+
+        Livewire::test(ListPages::class)
+            ->set('activeTab', 'all')
+            ->call('reorderTable', [(string) $services->id, (string) $about->id]);
+
+        $this->assertSame(['about', 'services'], Page::query()->orderBy('sort_order')->pluck('slug')->all());
     }
 
     #[Test]
