@@ -1,3 +1,10 @@
+## [0.13.1](https://github.com/adamhaley/prism-cms-core/compare/v0.13.0...v0.13.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* put a new page last on its level ([6fc369b](https://github.com/adamhaley/prism-cms-core/commit/6fc369bb439915846ade71336ac98c56bb8f3064))
+
 # [0.13.0](https://github.com/adamhaley/prism-cms-core/compare/v0.12.0...v0.13.0) (2026-12-16)
 
 
