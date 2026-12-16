@@ -1,3 +1,10 @@
+# [0.13.0](https://github.com/adamhaley/prism-cms-core/compare/v0.12.0...v0.13.0) (2026-12-16)
+
+
+### Features
+
+* drag top-level pages into order ([ad1c7f6](https://github.com/adamhaley/prism-cms-core/commit/ad1c7f66aee2e227e8fb87e2b739a9ef223aa0e7))
+
 # [0.12.0](https://github.com/adamhaley/prism-cms-core/compare/v0.11.2...v0.12.0) (2026-12-14)
 
 
