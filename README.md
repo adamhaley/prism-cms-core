@@ -14,7 +14,7 @@ others) are separate packages.
 ```bash
 laravel new my-site && cd my-site
 composer require adamhaley/prism-cms-core
-php artisan prism:install
+php artisan prism:install --admin-email=you@example.com
 ```
 
 `prism:install` gives a working site and admin in one step:
@@ -29,12 +29,15 @@ php artisan prism:install
   to Composer's `post-autoload-dump` and the asset folders to `.gitignore`), links storage,
   migrates and creates a published home page.
 - on a site with Laravel Boost (`boost.json`), lists this package there and adds
-  `boost:update` to Composer's `post-update-cmd`, so coding agents get Prism's guidelines.
+  `boost:update` to Composer's `post-update-cmd`, so coding agents get Prism's guidelines;
+- admits users by the allow-list: gives Laravel's stock `App\Models\User` the
+  `AuthorizedByAllowList` trait ([Roles](#roles); a changed model is left for you), and sets
+  up the [break-glass admin](#break-glass-admin), signed in at `/admin` with
+  `--admin-email` and the password `password`.
 
 It's safe to run again: files that already exist are kept. `--force` overwrites them.
 
-Outside the local environment Filament admits only users whose model implements
-`Filament\Models\Contracts\FilamentUser`.
+Deployed sites sign in with Google: see [Signing in](#signing-in).
 
 ### An existing site
 
@@ -297,6 +300,21 @@ an authorised redirect URI in Google Cloud. Without a client the button is hidde
 Email and password sign-in is a break-glass for local development and agent previews
 (`APP_ENV` `local` or `preview`, where Google isn't registered). Everywhere else the form is
 gone and a password sign-in is refused, so a deployed site never accepts one.
+
+### Break-glass admin
+
+`PrismCms\Auth\BreakGlassAdminSeeder` seeds one Admin with a password from `.env`:
+
+```dotenv
+PRISM_ADMIN_EMAIL=you@example.com
+PRISM_ADMIN_PASSWORD=password
+```
+
+It puts the email on the allow-list as an Admin and sets the user's password, again on each
+run. It runs only where passwords are accepted (`local`, `preview`) and does nothing anywhere
+else, even with the variables set, so a weak local password is never exposed. `prism:install`
+adds it to the site's `DatabaseSeeder`; on an existing site, call it there yourself. Agent
+previews pass their own generated password as `PRISM_ADMIN_PASSWORD`.
 
 ## Routes
 

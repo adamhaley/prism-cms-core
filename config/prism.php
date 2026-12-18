@@ -67,6 +67,17 @@ return [
     ],
 
     /*
+    | The break-glass admin, seeded by PrismCms\Auth\BreakGlassAdminSeeder only locally and on
+    | agent previews, the only places that accept a password. A weak local password is fine:
+    | nowhere deployed seeds this account or accepts a password sign-in.
+    */
+    'admin' => [
+        'name' => env('PRISM_ADMIN_NAME'),
+        'email' => env('PRISM_ADMIN_EMAIL'),
+        'password' => env('PRISM_ADMIN_PASSWORD'),
+    ],
+
+    /*
     | The content snapshot: `php artisan prism:content-export` writes the site's content to
     | `path` (snapshot.json and the files it uses), and PrismCms\Snapshot\ContentSnapshotSeeder
     | imports it into an empty database. Core and modules register their tables; list the
