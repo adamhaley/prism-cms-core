@@ -74,7 +74,7 @@ h3 { font-size: var(--step-1); }
 .site-nav > ul { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-m); }
 .site-nav a { color: var(--text); text-decoration: none; }
 .site-nav a:hover, .site-nav a[aria-current="page"], .is-current-section > a { color: var(--highlight); }
-.nav-toggle { display: none; font: inherit; color: var(--text); background: none; border: 1px solid var(--rule); border-radius: 0.3rem; padding: 0.4rem 0.8rem; cursor: pointer; }
+.nav-toggle { display: none; margin: -0.625rem -0.625rem -0.625rem 0; }
 .nav-caret { width: 0.7em; height: 0.7em; margin-left: 0.3em; vertical-align: 0.05em; }
 .has-dropdown { position: relative; display: flex; align-items: center; }
 .nav-subtoggle { display: none; align-items: center; padding: 0.3rem; margin-left: 0.1rem; color: var(--text); background: none; border: 0; cursor: pointer; }

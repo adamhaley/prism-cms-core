@@ -64,13 +64,24 @@ published top-level pages marked "show in navigation", in order. A page with pub
 children becomes a dropdown: its link, a button that opens the list (also on hover where the
 device has hover), Escape and moving focus away close it, and the phone menu lists the
 children under their parent. The component carries its own script, including the phone
-menu's Menu button.
+menu's button: a hamburger whose bars turn into a cross while the menu is open.
 
-Style it in the site's stylesheet: `.site-nav`, `.nav-toggle`, `.has-dropdown`,
-`.is-current-section`, `.nav-subtoggle`, `.nav-dropdown`, `.nav-caret`, and on the header
-`.js-nav` (the script is running) and `.nav-open` (the phone menu is open). The Menu
-button's visibility decides when the phone menu applies, so the breakpoint lives in the
-stylesheet. The stub `site.css` has a working set. Publish the views to change the markup.
+Style it in the site's stylesheet: `.site-nav`, `.nav-toggle` (its icons `.nav-toggle-icon`,
+`.nav-toggle-open` and `.nav-toggle-close`), `.has-dropdown`, `.is-current-section`,
+`.nav-subtoggle`, `.nav-dropdown`, `.nav-caret`, and on the header `.js-nav` (the script is
+running) and `.nav-open` (the phone menu is open). The hamburger's own look and its bars-to-cross
+turn are defaults with zero specificity, so any rule in the site's stylesheet overrides them.
+The menu button's visibility decides when the phone menu applies, so the breakpoint lives in
+the stylesheet. The stub `site.css` has a working set. Publish the views to change the markup.
+
+### Back to top
+
+`<x-prism::back-to-top />`, placed once at the end of the layout's body (the stub layout has
+it), gives a back-to-top arrow in `--accent` that fades in once the page has scrolled past
+`threshold` pixels (default 200) and scrolls smoothly back up (instantly with reduced motion).
+It sits in the bottom right corner; `position="left"` moves it to the bottom left. Style it
+through `.back-to-top-link`, its `.in` and `.visible` states and `data-position`; its defaults
+have zero specificity.
 
 ### Edit screens
 

@@ -56,5 +56,6 @@
             <p class="copyright">&copy; {{ now()->year }} {{ config('app.name') }}</p>
         </div>
     </footer>
+    <x-prism::back-to-top />
 </body>
 </html>

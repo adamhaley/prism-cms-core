@@ -23,8 +23,9 @@ templates and site settings edited in the admin at `/admin`.
   `vendor/adamhaley/prism-cms-core`. Change the site's published files, never `vendor/`; a
   change every site needs belongs in the package.
 - **Navigation:** the layout renders the main nav with `<x-prism::nav :page="$page" />`
-  (child pages become dropdowns, phone menu included). Style its classes (README,
-  "Navigation"); don't hand-write a nav in the layout.
+  (child pages become dropdowns, phone menu with a hamburger included). Style its classes
+  (README, "Navigation"); don't hand-write a nav in the layout. `<x-prism::back-to-top />` at the
+  end of the layout's body gives the back-to-top arrow; don't write another.
 - **Launch mode:** `PRISM_LAUNCH_MODE` (`gate`, `noindex`, `live`) decides who sees the site
   and what search engines may index; Prism serves the coming-soon page, `robots.txt` and
   `sitemap.xml` (README, "Launch mode"). Don't add a site-level coming-soon gate or a static
