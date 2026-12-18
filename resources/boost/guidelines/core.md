@@ -39,5 +39,11 @@ templates and site settings edited in the admin at `/admin`.
   `PrismCms\Filament\Pages\EditRecord`, not Filament's `EditRecord`, and don't add Delete
   to `getHeaderActions()`: Delete sits with Save and Cancel. For a site-specific difference,
   override `getDeleteFormAction()`, `getFormActions()` or `getHeaderActions()` in that page.
-- **Admin access:** outside `local`, Filament admits only users whose model implements
-  `FilamentUser`.
+- **Admin access:** the allow-list (Settings → Admin access, `PrismCms\Models\AuthorizedEmail`)
+  decides who signs in and as what (`UserRole` Admin or Editor); the site's `User` uses
+  `PrismCms\Auth\AuthorizedByAllowList` (README, "Roles"). Deployed sites sign in with Google
+  only; email and password works only in `local` and `preview`. Don't add a password login,
+  an always-true `canAccessPanel()` or a site-level allow-list.
+- **Break-glass admin:** `PRISM_ADMIN_EMAIL` and `PRISM_ADMIN_PASSWORD` in `.env`, seeded by
+  `PrismCms\Auth\BreakGlassAdminSeeder` (called from the site's `DatabaseSeeder`) only in
+  `local` and `preview`. That's the local admin login; don't create users by hand for it.
