@@ -14,7 +14,7 @@ others) are separate packages.
 ```bash
 laravel new my-site && cd my-site
 composer require adamhaley/prism-cms-core
-php artisan prism:install
+php artisan prism:install --admin-email=you@example.com
 ```
 
 `prism:install` gives a working site and admin in one step:
@@ -29,12 +29,15 @@ php artisan prism:install
   to Composer's `post-autoload-dump` and the asset folders to `.gitignore`), links storage,
   migrates and creates a published home page.
 - on a site with Laravel Boost (`boost.json`), lists this package there and adds
-  `boost:update` to Composer's `post-update-cmd`, so coding agents get Prism's guidelines.
+  `boost:update` to Composer's `post-update-cmd`, so coding agents get Prism's guidelines;
+- admits users by the allow-list: gives Laravel's stock `App\Models\User` the
+  `AuthorizedByAllowList` trait ([Roles](#roles); a changed model is left for you), and sets
+  up the [break-glass admin](#break-glass-admin), signed in at `/admin` with
+  `--admin-email` and the password `password`.
 
 It's safe to run again: files that already exist are kept. `--force` overwrites them.
 
-Outside the local environment Filament admits only users whose model implements
-`Filament\Models\Contracts\FilamentUser`.
+Deployed sites sign in with Google: see [Signing in](#signing-in).
 
 ### An existing site
 
@@ -255,8 +258,63 @@ published layout uses them in the footer.
 
 ## Roles
 
-If your user model implements `PrismCms\Contracts\HasAdminRole`, non-admins can't change the
-site's structure. Without it every user is treated as an admin.
+**Settings → Admin access** is the allow-list: the emails that may sign in to the admin, each
+an **Admin** or an **Editor** (`PrismCms\Enums\UserRole`). Editors edit content; admins also
+manage site settings, system pages and the allow-list. Admins can't change or remove their own
+entry, so a site always keeps one. To use it, give your user model the trait:
+
+```php
+use Filament\Models\Contracts\FilamentUser;
+use PrismCms\Auth\AuthorizedByAllowList;
+use PrismCms\Contracts\HasAdminRole;
+
+class User extends Authenticatable implements FilamentUser, HasAdminRole
+{
+    use AuthorizedByAllowList;
+}
+```
+
+Access is read from the allow-list on every request, so turning an entry off, deleting it or
+changing its role applies at the user's next click. An existing `authorized_emails` table is
+kept; one without roles gets the column, and its entries become admins.
+
+A user model without `HasAdminRole` is treated as an admin everywhere, as on a site without
+roles; outside local, Filament still admits only a model that implements `FilamentUser`.
+
+## Signing in
+
+Prism's sign-in page (installed by `PrismCmsPlugin`) offers **Continue with Google**. A Google
+account gets in when its verified email is active on the allow-list ([Roles](#roles)); its user
+is created on the first sign-in. Add the client to `config/services.php`:
+
+```php
+'google' => [
+    'client_id' => env('GOOGLE_CLIENT_ID'),
+    'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+],
+```
+
+and register `https://your-host/prism/auth/google/callback` (each host the site answers on) as
+an authorised redirect URI in Google Cloud. Without a client the button is hidden.
+
+Email and password sign-in is a break-glass for local development and agent previews
+(`APP_ENV` `local` or `preview`, where Google isn't registered). Everywhere else the form is
+gone and a password sign-in is refused, so a deployed site never accepts one.
+
+### Break-glass admin
+
+`PrismCms\Auth\BreakGlassAdminSeeder` seeds one Admin with a password from `.env`:
+
+```dotenv
+PRISM_ADMIN_EMAIL=you@example.com
+PRISM_ADMIN_PASSWORD=password
+```
+
+It puts the email on the allow-list as an Admin and sets the user's password, again on each
+run. It runs only where passwords are accepted (`local`, `preview`) and does nothing anywhere
+else, even with the variables set, so a weak local password is never exposed. `prism:install`
+adds it to the site's `DatabaseSeeder`; on an existing site, call it there yourself. Agent
+previews pass their own generated password as `PRISM_ADMIN_PASSWORD`.
 
 ## Routes
 

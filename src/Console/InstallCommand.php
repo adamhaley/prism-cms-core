@@ -8,6 +8,7 @@ use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use PrismCms\Auth\BreakGlassAdminSeeder;
 use PrismCms\Contracts\PageTemplate;
 use PrismCms\Models\Page;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -21,7 +22,9 @@ use Symfony\Component\Finder\SplFileInfo;
 #[AsCommand(name: 'prism:install')]
 class InstallCommand extends Command
 {
-    protected $signature = 'prism:install {--force : Overwrite files that already exist}';
+    protected $signature = 'prism:install
+        {--admin-email= : The break-glass admin, who signs in with a password locally}
+        {--force : Overwrite files that already exist}';
 
     protected $description = 'Install Prism CMS: config, page templates, front end, admin panel and home page';
 
@@ -38,6 +41,14 @@ class InstallCommand extends Command
     private const string DefaultRobots = "User-agent: *\nDisallow:\n";
 
     private const string PanelProvider = 'App\\Providers\\Filament\\AdminPanelProvider';
+
+    /** The local break-glass password: never accepted outside local and agent previews. */
+    private const string LocalAdminPassword = 'password';
+
+    /** Laravel's stock user model, before any interface is added. */
+    private const string StockUserClass = "class User extends Authenticatable\n{\n";
+
+    private const string UserImports = "use Filament\\Models\\Contracts\\FilamentUser;\nuse PrismCms\\Auth\\AuthorizedByAllowList;\nuse PrismCms\\Contracts\\HasAdminRole;\n";
 
     /** Laravel's default welcome route, which would shadow the home page. */
     private const string WelcomeRoutePattern = "/^Route::(get\\('\\/', function \\(\\) \\{\\s*return view\\('welcome'\\);\\s*\\}\\)|view\\('\\/', 'welcome'\\));\\n\\n?/m";
@@ -67,10 +78,12 @@ class InstallCommand extends Command
 
         $this->createHomePage();
         $this->connectBoost($files);
+        $this->authorizeUsersByAllowList($files);
+        $this->addBreakGlassAdmin($files);
 
         $this->components->info('Prism CMS is installed. Sign in at /admin to edit pages and site settings.');
         $this->components->info('The site shows a coming-soon page until PRISM_LAUNCH_MODE is live; open /prism/preview/{PRISM_PREVIEW_TOKEN} to see it.');
-        $this->components->warn('Outside local, Filament admits only users whose model implements FilamentUser.');
+        $this->components->info('Deployed sites sign in with Google: add the client to config/services.php (README, "Signing in").');
 
         return self::SUCCESS;
     }
@@ -224,5 +237,73 @@ class InstallCommand extends Command
             'is_published' => true,
         ]);
         $this->components->twoColumnDetail('Home page', '<fg=green>created</>');
+    }
+
+    /**
+     * Gives Laravel's stock user model the allow-list, so a deployed admin admits only allowed
+     * emails. A model the site has changed is left for the site to update.
+     */
+    private function authorizeUsersByAllowList(Filesystem $files): void
+    {
+        $path = app_path('Models/User.php');
+        $model = $files->exists($path) ? $files->get($path) : '';
+
+        if (str_contains($model, 'AuthorizedByAllowList')) {
+            return;
+        }
+
+        $import = "use Illuminate\\Foundation\\Auth\\User as Authenticatable;\n";
+
+        if (! str_contains($model, self::StockUserClass) || ! str_contains($model, $import)) {
+            $this->components->warn('Give your user model PrismCms\\Auth\\AuthorizedByAllowList (README, "Roles").');
+
+            return;
+        }
+
+        $files->put($path, str_replace(
+            [$import, self::StockUserClass],
+            [$import.self::UserImports, "class User extends Authenticatable implements FilamentUser, HasAdminRole\n{\n    use AuthorizedByAllowList;\n\n"],
+            $model,
+        ));
+        $this->components->twoColumnDetail('app/Models/User.php', '<fg=green>admitted by the allow-list</>');
+    }
+
+    /**
+     * The break-glass admin: PRISM_ADMIN_* in .env (the password `password`, accepted only
+     * locally and on agent previews), BreakGlassAdminSeeder in the site's DatabaseSeeder, and
+     * the admin seeded now when an email is given.
+     */
+    private function addBreakGlassAdmin(Filesystem $files): void
+    {
+        $email = (string) $this->option('admin-email');
+
+        foreach (['.env' => $email, '.env.example' => ''] as $file => $value) {
+            $path = base_path($file);
+
+            if (! $files->exists($path) || str_contains($files->get($path), 'PRISM_ADMIN_EMAIL=')) {
+                continue;
+            }
+
+            $files->append($path, PHP_EOL."PRISM_ADMIN_EMAIL={$value}".PHP_EOL.'PRISM_ADMIN_PASSWORD='.self::LocalAdminPassword.PHP_EOL);
+            $this->components->twoColumnDetail($file, '<fg=green>break-glass admin</>');
+        }
+
+        $seeder = database_path('seeders/DatabaseSeeder.php');
+        $contents = $files->exists($seeder) ? $files->get($seeder) : '';
+
+        if ($contents !== '' && ! str_contains($contents, 'BreakGlassAdminSeeder')) {
+            $updated = preg_replace('/(public function run\(\): void\n    \{\n)/', '$1        $this->call(\\'.BreakGlassAdminSeeder::class."::class);\n", $contents, 1);
+            $files->put($seeder, (string) $updated);
+            $this->components->twoColumnDetail('database/seeders/DatabaseSeeder.php', '<fg=green>break-glass admin seeded</>');
+        }
+
+        if ($email === '') {
+            $this->components->warn('Set PRISM_ADMIN_EMAIL in .env and run db:seed for a local sign-in.');
+
+            return;
+        }
+
+        config(['prism.admin.email' => $email, 'prism.admin.password' => self::LocalAdminPassword]);
+        (new BreakGlassAdminSeeder)->setCommand($this)->run();
     }
 }

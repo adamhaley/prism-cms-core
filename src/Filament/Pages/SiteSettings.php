@@ -23,6 +23,7 @@ use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use PrismCms\Enums\SocialPlatform;
 use PrismCms\Models\SiteSetting;
+use PrismCms\Policies\PagePolicy;
 use PrismCms\Theme\Theme;
 use UnitEnum;
 
@@ -39,6 +40,12 @@ class SiteSettings extends Page
 
     /** @var array<string, mixed>|null */
     public ?array $data = [];
+
+    /** Admins only: settings change the whole site, its look included. */
+    public static function canAccess(): bool
+    {
+        return PagePolicy::isAdmin(auth()->user());
+    }
 
     public function mount(): void
     {

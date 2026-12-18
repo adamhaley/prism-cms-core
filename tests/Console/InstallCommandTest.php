@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PrismCms\Tests\Console;
 
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Facades\Auth;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PrismCms\Console\InstallCommand;
@@ -214,11 +215,11 @@ class InstallCommandTest extends TestCase
     #[Test]
     public function it_leaves_a_launch_mode_the_site_already_set(): void
     {
-        file_put_contents($this->site.'/.env', "PRISM_LAUNCH_MODE=live\n");
+        file_put_contents($this->site.'/.env', "PRISM_LAUNCH_MODE=live\nPRISM_ADMIN_EMAIL=owner@example.com\n");
 
         $this->artisan('prism:install')->assertSuccessful();
 
-        $this->assertSame("PRISM_LAUNCH_MODE=live\n", file_get_contents($this->site.'/.env'));
+        $this->assertSame("PRISM_LAUNCH_MODE=live\nPRISM_ADMIN_EMAIL=owner@example.com\n", file_get_contents($this->site.'/.env'));
     }
 
     #[Test]
@@ -273,6 +274,81 @@ class InstallCommandTest extends TestCase
             ->map(fn (string $view): string => view('pages.'.$view, ['page' => $page])->render());
 
         $this->assertTrue($rendered->every(fn (string $html): bool => str_contains($html, 'How long does it take?')));
+    }
+
+    private const string StockUser = <<<'PHP'
+        <?php
+
+        namespace App\Models;
+
+        use Illuminate\Foundation\Auth\User as Authenticatable;
+
+        class User extends Authenticatable
+        {
+            use Notifiable;
+        }
+
+        PHP;
+
+    private const string StockSeeder = <<<'PHP'
+        <?php
+
+        class DatabaseSeeder extends Seeder
+        {
+            public function run(): void
+            {
+                User::factory()->create();
+            }
+        }
+
+        PHP;
+
+    #[Test]
+    public function it_admits_the_stock_user_model_by_the_allow_list(): void
+    {
+        (new Filesystem)->ensureDirectoryExists($this->site.'/app/Models');
+        file_put_contents($this->site.'/app/Models/User.php', self::StockUser);
+
+        $this->artisan('prism:install')->assertSuccessful();
+
+        $this->assertStringContainsString(
+            "class User extends Authenticatable implements FilamentUser, HasAdminRole\n{\n    use AuthorizedByAllowList;",
+            file_get_contents($this->site.'/app/Models/User.php'),
+        );
+    }
+
+    #[Test]
+    public function it_adds_the_break_glass_admin_to_the_database_seeder(): void
+    {
+        (new Filesystem)->ensureDirectoryExists($this->site.'/database/seeders');
+        file_put_contents($this->site.'/database/seeders/DatabaseSeeder.php', self::StockSeeder);
+
+        $this->artisan('prism:install')->assertSuccessful();
+
+        $this->assertStringContainsString(
+            "    {\n        \$this->call(\\PrismCms\\Auth\\BreakGlassAdminSeeder::class);\n        User::factory()",
+            file_get_contents($this->site.'/database/seeders/DatabaseSeeder.php'),
+        );
+    }
+
+    #[Test]
+    public function it_writes_the_break_glass_admin_to_the_env_file(): void
+    {
+        file_put_contents($this->site.'/.env', "APP_NAME=Site\n");
+
+        $this->artisan('prism:install', ['--admin-email' => 'owner@example.com'])->assertSuccessful();
+
+        $this->assertStringContainsString("PRISM_ADMIN_EMAIL=owner@example.com\nPRISM_ADMIN_PASSWORD=password\n", file_get_contents($this->site.'/.env'));
+    }
+
+    #[Test]
+    public function it_seeds_the_break_glass_admin_locally(): void
+    {
+        $this->app->detectEnvironment(fn (): string => 'local');
+
+        $this->artisan('prism:install', ['--admin-email' => 'owner@example.com'])->assertSuccessful();
+
+        $this->assertTrue(Auth::validate(['email' => 'owner@example.com', 'password' => 'password']));
     }
 
     private function useSiteViews(): void
