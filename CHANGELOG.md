@@ -1,3 +1,11 @@
+# [0.15.0](https://github.com/adamhaley/prism-cms-core/compare/v0.14.0...v0.15.0) (2026-12-18)
+
+
+### Features
+
+* back-to-top arrow ([4e852af](https://github.com/adamhaley/prism-cms-core/commit/4e852af2c937c913a6b435bcfca64ab509351330))
+* hamburger menu button ([96b0be5](https://github.com/adamhaley/prism-cms-core/commit/96b0be5b9e654037f7b2d02a2777fe1ea7314318))
+
 # [0.14.0](https://github.com/adamhaley/prism-cms-core/compare/v0.13.1...v0.14.0) (2026-12-18)
 
 
