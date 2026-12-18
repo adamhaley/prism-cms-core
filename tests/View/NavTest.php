@@ -54,4 +54,11 @@ class NavTest extends TestCase
         $this->blade('<x-prism::nav :page="$page" />', ['page' => $about])
             ->assertSeeInOrder(['<li><a href="'.$about->url().'"', 'aria-current="page"', '>About</a></li>'], escape: false);
     }
+
+    #[Test]
+    public function the_phone_menu_button_is_a_hamburger_that_turns_into_a_cross(): void
+    {
+        $this->blade('<x-prism::nav :page="$page" />', ['page' => $this->services])
+            ->assertSeeInOrder(['class="nav-toggle"', '<span class="visually-hidden">Menu</span>', 'nav-toggle-open', 'nav-toggle-close'], escape: false);
+    }
 }

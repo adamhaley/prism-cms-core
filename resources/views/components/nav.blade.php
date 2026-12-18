@@ -10,8 +10,13 @@
     $isHome = $page->template->isHome();
 @endphp
 @if ($navPages->isNotEmpty())
-    {{-- The phone menu's button; the script below shows it, so without script the nav stays open --}}
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>{{ __('prism::nav.menu') }}</button>
+    {{-- The phone menu's button, a hamburger whose bars turn into a cross while the menu is open;
+         the script below shows it, so without script the nav stays open --}}
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>
+        <span class="visually-hidden">{{ __('prism::nav.menu') }}</span>
+        <svg class="nav-toggle-icon nav-toggle-open" viewBox="0 0 459 459" aria-hidden="true" focusable="false"><path d="M0 382.5h459v-51H0v51zM0 255h459v-51H0v51zM0 76.5v51h459v-51H0z"/></svg>
+        <svg class="nav-toggle-icon nav-toggle-close" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M27.123 25.002l-2.12 2.12-11.44-11.438-11.44 11.44L.003 25l11.438-11.44L.003 2.122l2.12-2.12 11.44 11.44L25.002 0l2.12 2.12-11.438 11.44 11.44 11.44z" fill-rule="evenodd"/></svg>
+    </button>
     <nav class="site-nav" id="site-nav" aria-label="{{ __('prism::nav.label') }}">
         <ul>
             @foreach ($navPages as $navPage)
@@ -38,13 +43,23 @@
             @endforeach
         </ul>
     </nav>
+    {{-- Default styles for the hamburger, with zero specificity so the site's stylesheet wins --}}
+    <style>
+        :where(.nav-toggle) { position: relative; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: transparent; color: var(--text); cursor: pointer; }
+        :where(.nav-toggle:focus-visible) { outline: 2px solid var(--highlight); outline-offset: 2px; }
+        :where(.nav-toggle-icon) { position: absolute; top: 50%; left: 50%; width: 1.25rem; height: 1.25rem; margin: -0.625rem 0 0 -0.625rem; fill: currentColor; transition: opacity 200ms ease-in-out, transform 200ms ease-in-out; }
+        :where(.nav-toggle-close) { width: 1.05rem; height: 1.05rem; margin: -0.525rem 0 0 -0.525rem; opacity: 0; transform: rotate(-90deg); }
+        :where(.nav-open .nav-toggle-open) { opacity: 0; transform: rotate(90deg); }
+        :where(.nav-open .nav-toggle-close) { opacity: 1; transform: rotate(0); }
+        @media (prefers-reduced-motion: reduce) { :where(.nav-toggle-icon) { transition: none; } }
+    </style>
     <script>
         (() => {
             const toggle = document.querySelector('.nav-toggle');
             const nav = document.getElementById('site-nav');
             const header = nav.closest('header') || nav.parentElement;
             const subtoggles = [...nav.querySelectorAll('.nav-subtoggle')];
-            // The stylesheet decides when the phone menu applies, by showing the Menu button.
+            // The stylesheet decides when the phone menu applies, by showing the menu button.
             const isPhone = () => getComputedStyle(toggle).display !== 'none';
             const setSub = (button, open) => button.setAttribute('aria-expanded', String(open));
             const closeSubs = (except) => subtoggles.forEach((button) => button !== except && setSub(button, false));
