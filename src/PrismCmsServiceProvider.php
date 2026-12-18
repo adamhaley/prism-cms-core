@@ -60,6 +60,7 @@ class PrismCmsServiceProvider extends ServiceProvider
         // which would drop middleware pushed onto the router's group directly.
         $this->app->make(Kernel::class)->appendMiddlewareToGroup('web', ApplyLaunchMode::class);
         $this->loadRoutesFrom(__DIR__.'/../routes/launch.php');
+        $this->loadRoutesFrom(__DIR__.'/../routes/auth.php');
 
         if (config('prism.routes')) {
             $this->loadRoutesFrom(__DIR__.'/../routes/web.php');

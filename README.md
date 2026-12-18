@@ -278,6 +278,26 @@ kept; one without roles gets the column, and its entries become admins.
 A user model without `HasAdminRole` is treated as an admin everywhere, as on a site without
 roles; outside local, Filament still admits only a model that implements `FilamentUser`.
 
+## Signing in
+
+Prism's sign-in page (installed by `PrismCmsPlugin`) offers **Continue with Google**. A Google
+account gets in when its verified email is active on the allow-list ([Roles](#roles)); its user
+is created on the first sign-in. Add the client to `config/services.php`:
+
+```php
+'google' => [
+    'client_id' => env('GOOGLE_CLIENT_ID'),
+    'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+],
+```
+
+and register `https://your-host/prism/auth/google/callback` (each host the site answers on) as
+an authorised redirect URI in Google Cloud. Without a client the button is hidden.
+
+Email and password sign-in is a break-glass for local development and agent previews
+(`APP_ENV` `local` or `preview`, where Google isn't registered). Everywhere else the form is
+gone and a password sign-in is refused, so a deployed site never accepts one.
+
 ## Routes
 
 The package registers `/` (`page.home`) and a fallback route (`page.show`) that resolves every
