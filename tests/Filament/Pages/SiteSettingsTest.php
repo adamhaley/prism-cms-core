@@ -172,4 +172,13 @@ class SiteSettingsTest extends TestCase
         $this->assertNull($settings->theme_preset);
         $this->assertNull($settings->theme_overrides);
     }
+
+    #[Test]
+    public function it_keeps_editors_out(): void
+    {
+        $editor = User::query()->create(['name' => 'Editor', 'email' => 'editor@example.com', 'password' => 'x']);
+        $editor->admin = false;
+
+        $this->actingAs($editor)->get(SiteSettings::getUrl())->assertForbidden();
+    }
 }

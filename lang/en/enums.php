@@ -2,6 +2,7 @@
 
 use PrismCms\Enums\ButtonStyle;
 use PrismCms\Enums\SocialPlatform;
+use PrismCms\Enums\UserRole;
 
 return [
     ButtonStyle::class => [
@@ -18,5 +19,9 @@ return [
         'tiktok' => 'TikTok',
         'x' => 'X',
         'youtube' => 'YouTube',
+    ],
+    UserRole::class => [
+        'admin' => 'Admin',
+        'editor' => 'Editor',
     ],
 ];

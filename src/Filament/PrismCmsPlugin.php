@@ -8,6 +8,7 @@ use Filament\Contracts\Plugin;
 use Filament\Panel;
 use Filament\Support\Colors\Color;
 use PrismCms\Filament\Pages\SiteSettings;
+use PrismCms\Filament\Resources\AuthorizedEmails\AuthorizedEmailResource;
 use PrismCms\Filament\Resources\Pages\PageResource;
 use PrismCms\Models\SiteSetting;
 
@@ -30,7 +31,7 @@ class PrismCmsPlugin implements Plugin
     public function register(Panel $panel): void
     {
         $panel
-            ->resources([PageResource::class])
+            ->resources([PageResource::class, AuthorizedEmailResource::class])
             ->pages([SiteSettings::class])
             // A closure, so the database is read only when a panel renders, not while routes or
             // config are cached.

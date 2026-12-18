@@ -255,8 +255,28 @@ published layout uses them in the footer.
 
 ## Roles
 
-If your user model implements `PrismCms\Contracts\HasAdminRole`, non-admins can't change the
-site's structure. Without it every user is treated as an admin.
+**Settings → Admin access** is the allow-list: the emails that may sign in to the admin, each
+an **Admin** or an **Editor** (`PrismCms\Enums\UserRole`). Editors edit content; admins also
+manage site settings, system pages and the allow-list. Admins can't change or remove their own
+entry, so a site always keeps one. To use it, give your user model the trait:
+
+```php
+use Filament\Models\Contracts\FilamentUser;
+use PrismCms\Auth\AuthorizedByAllowList;
+use PrismCms\Contracts\HasAdminRole;
+
+class User extends Authenticatable implements FilamentUser, HasAdminRole
+{
+    use AuthorizedByAllowList;
+}
+```
+
+Access is read from the allow-list on every request, so turning an entry off, deleting it or
+changing its role applies at the user's next click. An existing `authorized_emails` table is
+kept; one without roles gets the column, and its entries become admins.
+
+A user model without `HasAdminRole` is treated as an admin everywhere, as on a site without
+roles; outside local, Filament still admits only a model that implements `FilamentUser`.
 
 ## Routes
 

@@ -14,6 +14,8 @@ use PrismCms\Console\ExportContentCommand;
 use PrismCms\Console\InstallCommand;
 use PrismCms\Http\Middleware\ApplyLaunchMode;
 use PrismCms\Launch\Sitemap;
+use PrismCms\Models\AuthorizedEmail;
+use PrismCms\Policies\AuthorizedEmailPolicy;
 use PrismCms\Policies\PagePolicy;
 use PrismCms\Snapshot\ContentTables;
 
@@ -43,6 +45,7 @@ class PrismCmsServiceProvider extends ServiceProvider
         // A site registering its own policy for its Page model in its own provider wins: app
         // providers boot after package providers.
         Gate::policy(config('prism.models.page'), PagePolicy::class);
+        Gate::policy(AuthorizedEmail::class, AuthorizedEmailPolicy::class);
 
         if ($this->app->runningInConsole()) {
             $this->commands([InstallCommand::class, ExportContentCommand::class]);
