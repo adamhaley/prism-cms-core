@@ -66,6 +66,7 @@ class InstallCommand extends Command
         $this->registerPanelProvider();
         $this->removeWelcomeRoute($files);
         $this->addComposerScript($files, 'post-autoload-dump', self::FilamentUpgradeScript);
+        $this->followPrismReleases($files);
         $this->ignoreFilamentAssets($files);
         $this->gateUntilLaunch($files);
         $this->callSilently('filament:assets');
@@ -152,6 +153,37 @@ class InstallCommand extends Command
         $composer['scripts'][$event] = [...$scripts, $script];
         $files->put($path, json_encode($composer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE).PHP_EOL);
         $this->components->twoColumnDetail('composer.json', "<fg=green>{$script} added to {$event}</>");
+    }
+
+    /**
+     * `composer require` pins a 0.x package to its minor version (`^0.14.0` allows only 0.14.x),
+     * so `composer update` would never reach a new Prism release. Widen each Prism package's caret
+     * to every release before 1.0, which is where a breaking change would come.
+     */
+    private function followPrismReleases(Filesystem $files): void
+    {
+        $path = base_path('composer.json');
+
+        if (! $files->exists($path)) {
+            return;
+        }
+
+        $composer = json_decode($files->get($path), true, flags: JSON_THROW_ON_ERROR);
+        $widened = [];
+
+        foreach ($composer['require'] ?? [] as $package => $constraint) {
+            if (str_starts_with($package, 'adamhaley/prism-cms-') && preg_match('/^\^0\.(\d+)(?:\.\d+)?$/', $constraint, $minor)) {
+                $composer['require'][$package] = ">=0.{$minor[1]} <1.0";
+                $widened[] = $package;
+            }
+        }
+
+        if ($widened === []) {
+            return;
+        }
+
+        $files->put($path, json_encode($composer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE).PHP_EOL);
+        $this->components->twoColumnDetail('composer.json', '<fg=green>'.implode(', ', $widened).' follow every release before 1.0</>');
     }
 
     /**

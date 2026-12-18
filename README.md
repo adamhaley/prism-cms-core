@@ -28,6 +28,8 @@ php artisan prism:install --admin-email=you@example.com
 - removes Laravel's default welcome route, publishes Filament's assets (adds `filament:upgrade`
   to Composer's `post-autoload-dump` and the asset folders to `.gitignore`), links storage,
   migrates and creates a published home page.
+- widens `composer require`'s `^0.x` constraint on each Prism package to every release before
+  1.0 (`>=0.14 <1.0`), so a plain `composer update` picks up new Prism releases;
 - on a site with Laravel Boost (`boost.json`), lists this package there and adds
   `boost:update` to Composer's `post-update-cmd`, so coding agents get Prism's guidelines;
 - admits users by the allow-list: gives Laravel's stock `App\Models\User` the
