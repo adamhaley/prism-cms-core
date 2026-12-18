@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace PrismCms\Tests\Console;
 
+use Generator;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Auth;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PrismCms\Console\InstallCommand;
 use PrismCms\Enums\SocialPlatform;
@@ -354,5 +356,25 @@ class InstallCommandTest extends TestCase
     private function useSiteViews(): void
     {
         $this->app['view']->getFinder()->setPaths([$this->site.'/resources/views']);
+    }
+
+    public static function prismConstraintProvider(): Generator
+    {
+        yield 'a caret from composer require' => ['adamhaley/prism-cms-core', '^0.14.0', '>=0.14 <1.0'];
+        yield 'a short caret' => ['adamhaley/prism-cms-blog', '^0.5', '>=0.5 <1.0'];
+        yield 'a range the site already set' => ['adamhaley/prism-cms-core', '>=0.11 <1.0', '>=0.11 <1.0'];
+        yield 'a caret past 1.0' => ['adamhaley/prism-cms-core', '^1.2', '^1.2'];
+        yield 'another vendor\'s package' => ['laravel/framework', '^0.14.0', '^0.14.0'];
+    }
+
+    #[Test]
+    #[DataProvider('prismConstraintProvider')]
+    public function it_lets_prism_packages_follow_every_release_before_1_0(string $package, string $constraint, string $expected): void
+    {
+        file_put_contents($this->site.'/composer.json', json_encode(['require' => [$package => $constraint]]));
+
+        $this->artisan('prism:install')->assertSuccessful();
+
+        $this->assertSame($expected, json_decode(file_get_contents($this->site.'/composer.json'), true)['require'][$package]);
     }
 }
