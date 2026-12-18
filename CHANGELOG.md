@@ -1,3 +1,12 @@
+# [0.14.0](https://github.com/adamhaley/prism-cms-core/compare/v0.13.1...v0.14.0) (2026-12-18)
+
+
+### Features
+
+* allow-list admin access with admin and editor roles ([fcbc0fb](https://github.com/adamhaley/prism-cms-core/commit/fcbc0fbdc046b7509570b392135bb92a37e7d99f))
+* Google sign-in, with passwords only locally ([204bd79](https://github.com/adamhaley/prism-cms-core/commit/204bd79d95cf1690a655e863b044634f311d02d4))
+* seed a break-glass admin locally and on previews ([212fd32](https://github.com/adamhaley/prism-cms-core/commit/212fd3208c38f65e8fa0acb4d208eeb5f87400a1))
+
 ## [0.13.1](https://github.com/adamhaley/prism-cms-core/compare/v0.13.0...v0.13.1) (2026-12-16)
 
 
