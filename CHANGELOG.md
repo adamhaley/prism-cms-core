@@ -1,3 +1,10 @@
+# [0.16.0](https://github.com/adamhaley/prism-cms-core/compare/v0.15.0...v0.16.0) (2026-12-18)
+
+
+### Features
+
+* install follows every Prism release before 1.0 ([f7b0fa4](https://github.com/adamhaley/prism-cms-core/commit/f7b0fa49bef0660763766fd0635b5ece8a5311a0))
+
 # [0.15.0](https://github.com/adamhaley/prism-cms-core/compare/v0.14.0...v0.15.0) (2026-12-18)
 
 
