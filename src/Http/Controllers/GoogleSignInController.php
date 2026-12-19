@@ -13,6 +13,7 @@ use Illuminate\Support\Str;
 use Laravel\Socialite\AbstractUser;
 use Laravel\Socialite\Contracts\User as GoogleUser;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\GoogleProvider;
 use Laravel\Socialite\Two\InvalidStateException;
 use PrismCms\Auth\SignInMethods;
 use PrismCms\Filament\Pages\Auth\Login;
@@ -31,7 +32,7 @@ class GoogleSignInController
     {
         abort_unless(SignInMethods::offersGoogle(), 404);
 
-        return Socialite::driver('google')->redirectUrl(route('prism.auth.google.callback'))->redirect();
+        return self::google()->redirect();
     }
 
     public function callback(Request $request): RedirectResponse
@@ -39,7 +40,7 @@ class GoogleSignInController
         abort_unless(SignInMethods::offersGoogle(), 404);
 
         try {
-            $googleUser = Socialite::driver('google')->redirectUrl(route('prism.auth.google.callback'))->user();
+            $googleUser = self::google()->user();
         } catch (InvalidStateException|ClientException) {
             return $this->refuse('google_failed');
         }
@@ -64,6 +65,19 @@ class GoogleSignInController
     }
 
     /** The site's user for the entry's email, created on the first sign-in. */
+    /**
+     * The Google provider with Prism's own callback. Built here rather than through
+     * Socialite::driver(), which refuses a `services.google` config without a `redirect` key.
+     */
+    private static function google(): GoogleProvider
+    {
+        /** @var GoogleProvider */
+        return Socialite::buildProvider(GoogleProvider::class, [
+            ...(array) config('services.google'),
+            'redirect' => route('prism.auth.google.callback'),
+        ]);
+    }
+
     private function userFor(AuthorizedEmail $entry, GoogleUser $googleUser): Model
     {
         /** @var class-string<Model> $model */

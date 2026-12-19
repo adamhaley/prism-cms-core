@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace PrismCms\Tests\Http\Controllers;
 
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\GoogleProvider;
 use Laravel\Socialite\Two\User as GoogleUser;
+use Mockery;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PrismCms\Filament\Pages\Auth\Login;
@@ -56,6 +58,13 @@ class GoogleSignInControllerTest extends TestCase
     }
 
     #[Test]
+    public function it_sends_the_browser_to_google_with_its_own_callback_and_no_redirect_in_the_config(): void
+    {
+        $this->get(route('prism.auth.google'))
+            ->assertRedirectContains('redirect_uri='.urlencode(route('prism.auth.google.callback')));
+    }
+
+    #[Test]
     public function it_is_not_found_without_a_google_client(): void
     {
         config(['services.google' => []]);
@@ -68,6 +77,8 @@ class GoogleSignInControllerTest extends TestCase
         $googleUser = (new GoogleUser)
             ->map(['id' => '1', 'name' => 'Pat', 'email' => $email])
             ->setRaw(['email_verified' => $verified]);
-        Socialite::shouldReceive('driver->redirectUrl->user')->andReturn($googleUser);
+        $provider = Mockery::mock(GoogleProvider::class);
+        $provider->shouldReceive('user')->andReturn($googleUser);
+        Socialite::shouldReceive('buildProvider')->andReturn($provider);
     }
 }
