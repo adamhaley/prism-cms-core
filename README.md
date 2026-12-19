@@ -291,6 +291,20 @@ Access is read from the allow-list on every request, so turning an entry off, de
 changing its role applies at the user's next click. An existing `authorized_emails` table is
 kept; one without roles gets the column, and its entries become admins.
 
+### First admin on a deployed site
+
+A deployed site has no password sign-in, and Google admits only allow-listed emails, so the first
+entry can't be added from the admin. Add it on the server:
+
+```bash
+php artisan prism:allow you@example.com --admin
+```
+
+`prism:allow {email}` adds an email or turns its entry back on. A new entry is an Editor unless
+`--admin` is given; `--admin` also promotes an existing entry, and otherwise an entry keeps its
+role. `--off` turns an entry off. Then sign in with Google and manage the rest from
+**Settings → Admin access**.
+
 A user model without `HasAdminRole` is treated as an admin everywhere, as on a site without
 roles; outside local, Filament still admits only a model that implements `FilamentUser`.
 

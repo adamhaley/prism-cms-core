@@ -45,6 +45,8 @@ templates and site settings edited in the admin at `/admin`.
   `PrismCms\Auth\AuthorizedByAllowList` (README, "Roles"). Deployed sites sign in with Google
   only; email and password works only in `local` and `preview`. Don't add a password login,
   an always-true `canAccessPanel()` or a site-level allow-list.
+- **First admin on a deployed site:** `php artisan prism:allow you@example.com --admin` on the
+  server (`--off` turns an entry off). Use it instead of inserting `authorized_emails` rows by hand.
 - **Break-glass admin:** `PRISM_ADMIN_EMAIL` and `PRISM_ADMIN_PASSWORD` in `.env`, seeded by
   `PrismCms\Auth\BreakGlassAdminSeeder` (called from the site's `DatabaseSeeder`) only in
   `local` and `preview`. That's the local admin login; don't create users by hand for it.
