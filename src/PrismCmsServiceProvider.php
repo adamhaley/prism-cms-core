@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use PrismCms\Body\TokenRegistry;
+use PrismCms\Console\AllowEmailCommand;
 use PrismCms\Console\ExportContentCommand;
 use PrismCms\Console\InstallCommand;
 use PrismCms\Http\Middleware\ApplyLaunchMode;
@@ -48,7 +49,7 @@ class PrismCmsServiceProvider extends ServiceProvider
         Gate::policy(AuthorizedEmail::class, AuthorizedEmailPolicy::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([InstallCommand::class, ExportContentCommand::class]);
+            $this->commands([InstallCommand::class, ExportContentCommand::class, AllowEmailCommand::class]);
         }
 
         $this->publishes([
