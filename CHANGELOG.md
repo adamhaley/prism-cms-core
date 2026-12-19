@@ -1,3 +1,10 @@
+# [0.17.0](https://github.com/adamhaley/prism-cms-core/compare/v0.16.1...v0.17.0) (2026-12-19)
+
+
+### Features
+
+* prism:allow adds the first admin on a server ([f100ee4](https://github.com/adamhaley/prism-cms-core/commit/f100ee4d616d716b818ec4131bce4dfe54739433))
+
 ## [0.16.1](https://github.com/adamhaley/prism-cms-core/compare/v0.16.0...v0.16.1) (2026-12-19)
 
 
