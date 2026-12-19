@@ -1,3 +1,10 @@
+## [0.16.1](https://github.com/adamhaley/prism-cms-core/compare/v0.16.0...v0.16.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* Google sign-in without a redirect key in config ([d828d63](https://github.com/adamhaley/prism-cms-core/commit/d828d63d95eb8048ade4173b2faf06706e59f9dc))
+
 # [0.16.0](https://github.com/adamhaley/prism-cms-core/compare/v0.15.0...v0.16.0) (2026-12-18)
 
 
